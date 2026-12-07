@@ -30,3 +30,6 @@ One HTML file, runs in Chrome or Edge on Mac or Windows. Hand tracking (Google M
 Christmas Tree, Snowman, Snowflake, Heart (beats), Saturn, Galaxy, and custom text.
 Custom text: add `?text=HAPPY|NEW YEAR` to the address (`|` = new line, up to 3 lines), e.g.
 `index.html?text=HO HO HO`.
+
+## Gift Magic (game version)
+A branded gift-unwrapping game: pinch the ribbon open, twirl to summon a prize, collect all 5. See [gift/README.md](gift/README.md). Mac: double-click `Start Gift Magic (Mac).command`.
