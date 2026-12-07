@@ -62,7 +62,7 @@
     font-size:clamp(18px,2.2vw,26px); font-weight:700; text-shadow:0 3px 18px rgba(0,0,0,.75); white-space:nowrap; }
   #stage .track { width:220px; height:5px; margin:12px auto 0; border-radius:99px; background:rgba(255,255,255,.18); overflow:hidden; }
   #stageFill { height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#9ef0b0,#ffd27a); transition:width .15s linear; }
-  #help { position:fixed; right:18px; top:18px; width:270px; padding:16px 18px; border-radius:18px; background:var(--glass); border:1px solid var(--line);
+  #help { position:fixed; right:18px; top:18px; width:318px; padding:16px 18px; border-radius:18px; background:var(--glass); border:1px solid var(--line);
     backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); font-size:13.5px; line-height:1.55; z-index:8; }
   #help.hide { display:none; }
   #help h3 { margin:0 0 8px; font-size:14px; letter-spacing:.02em; color:var(--gold); }
@@ -70,7 +70,24 @@
   #help .row span:last-child { color:var(--dim); text-align:right; }
   #help hr { border:0; border-top:1px solid var(--line); margin:10px 0; }
   kbd { font:inherit; font-size:12px; padding:1px 6px; border-radius:6px; background:rgba(255,255,255,.12); }
-  @media (max-width:700px){ #help{ display:none; } #tips{ display:none; } }
+  #blowBtn { position:fixed; left:18px; top:64px; z-index:8; display:flex; align-items:center; gap:8px; font:inherit; font-size:14px; color:var(--ink);
+    padding:8px 14px; border-radius:999px; background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    cursor:pointer; overflow:hidden; }
+  #blowBtn .lvl { position:absolute; inset:0; width:0; background:linear-gradient(90deg,rgba(150,210,255,.0),rgba(150,210,255,.35)); pointer-events:none; }
+  #blowBtn .arrow { display:none; width:18px; text-align:center; transition:transform .15s linear; color:#bfe3ff; font-weight:800; }
+  #blowBtn.on { border-color:rgba(150,210,255,.55); }
+  #blowBtn.on .arrow { display:inline-block; }
+  #steps { position:fixed; left:18px; top:112px; padding:10px 14px 8px; border-radius:16px; background:var(--glass); border:1px solid var(--line);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); font-size:13.5px; line-height:1.85; z-index:8; pointer-events:none; opacity:0; }
+  #steps .h { font-size:11.5px; letter-spacing:.08em; color:var(--gold); font-weight:700; margin-bottom:2px; }
+  #steps .s { opacity:.42; white-space:nowrap; transition:opacity .3s; }
+  #steps .i { display:inline-block; width:26px; }
+  #steps .s.on { opacity:1; color:var(--gold); font-weight:700; }
+  #steps .s.done { opacity:.72; }
+  #steps .s.done::after { content:' ✓'; color:#4ade80; }
+  #help { max-height:calc(100vh - 110px); overflow-y:auto; scrollbar-width:none; }
+  #help h3.sub { margin-top:4px; }
+  @media (max-width:700px){ #help{ display:none; } #tips{ display:none; } #steps{ display:none; } }
 </style>
 </head>
 <body>
@@ -81,7 +98,7 @@
 <div id="start">
   <div class="card">
     <h1>Hand Magic</h1>
-    <p>Hold up your palm, circle a finger on your other hand, and a glowing Christmas tree grows.<br>One last swirl puts the star on top. Make two fists to blow it into snow.</p>
+    <p>Sprinkle stars with your fingertips, swirl a finger and a glowing Christmas tree spirals up.<br>Snap for the star, then add jingle bells, presents and a reindeer. Hold two fists to blow it into snow.</p>
     <button id="go">✨ Start camera</button>
     <small>Hand tracking runs on this computer. No video leaves it.</small>
   </div>
@@ -90,28 +107,40 @@
 <div id="hint" class="ui" style="opacity:0"></div>
 <div id="toast"></div>
 <div id="pill" class="ui"><span class="dot"></span><span id="pillText">Starting…</span></div>
-<div id="tips" class="ui" style="opacity:0">🤏 pinch &amp; drag = move · 🤏🤏 pinch both = size &amp; turn · 🙌 both hands up = dance · ✊✊ both fists = explode · ✌️ = next</div>
+<div id="tips" class="ui" style="opacity:0">🤏 pinch &amp; drag = move · 🤏🤏 pinch both = size · ✋ twist one open hand = turn · 🙌 both hands up = dance · ✊✊ hold both fists = explode · ✌️ = next</div>
 <div id="stage" class="ui" style="opacity:0"><div id="stageMsg"></div><div class="track"><div id="stageFill"></div></div></div>
 <div id="help" class="ui">
-  <h3>GESTURES</h3>
-  <div class="row"><span>✋ Hold palm still</span><span>start building</span></div>
-  <div class="row"><span>☝️ Circle free finger</span><span>grow it · place star</span></div>
+  <h3>CHRISTMAS TREE</h3>
+  <div class="row"><span>✨ Rub fingertips</span><span>stars · gold floor</span></div>
+  <div class="row"><span>🌀 Swirl a finger</span><span>grow the tree</span></div>
+  <div class="row"><span>🫰 Snap</span><span>light the star</span></div>
+  <div class="row"><span>☝️ Point up + swirl</span><span>garlands &amp; bells</span></div>
+  <div class="row"><span>🙌 Both open palms</span><span>presents</span></div>
+  <div class="row"><span>🫶 Heart, both hands</span><span>reindeer</span></div>
+  <div class="row"><span>👋 Wave</span><span>snow</span></div>
+  <hr>
+  <h3 class="sub">ONCE IT'S BUILT</h3>
   <div class="row"><span>🤏 Pinch &amp; drag</span><span>move it</span></div>
   <div class="row"><span>🤏🤏 Pinch both</span><span>size &amp; steer to turn</span></div>
+  <div class="row"><span>✋ Twist one open hand</span><span>turn it (like a knob)</span></div>
   <div class="row"><span>🙌 Both hands up</span><span>dance</span></div>
-  <div class="row"><span>✊✊ Both fists</span><span>explode</span></div>
+  <div class="row"><span>✊✊ Hold both fists</span><span>explode (open hands first)</span></div>
+  <div class="row"><span>🌬️ Blow (tap Blow)</span><span>wind · turn head to aim</span></div>
   <div class="row"><span>✌️ Peace sign</span><span>next shape</span></div>
+  <div class="row"><span>✋ Hold palm, circle finger</span><span>build other shapes</span></div>
   <hr>
-  <div class="row"><span><kbd>Space</kbd></span><span>build / explode</span></div>
+  <div class="row"><span><kbd>Space</kbd></span><span>next step / explode</span></div>
   <div class="row"><span><kbd>1</kbd>–<kbd>7</kbd> <kbd>←</kbd><kbd>→</kbd></span><span>pick shape</span></div>
   <div class="row"><span><kbd>D</kbd></span><span>dance</span></div>
   <div class="row"><span><kbd>R</kbd></span><span>back to middle</span></div>
   <div class="row"><span><kbd>C</kbd></span><span>clean mode (record)</span></div>
   <div class="row"><span><kbd>V</kbd></span><span>camera brightness</span></div>
-  <div class="row"><span><kbd>H</kbd> <kbd>S</kbd> <kbd>M</kbd></span><span>hand dots · snow · sound</span></div>
+  <div class="row"><span><kbd>H</kbd> <kbd>S</kbd> <kbd>M</kbd></span><span>hand skeleton · snow · sound</span></div>
   <div class="row"><span><kbd>?</kbd></span><span>hide this</span></div>
 </div>
 <div id="bar" class="ui"></div>
+<div id="steps" class="ui"></div>
+<button id="blowBtn" class="ui" type="button" title="Use the microphone: blow at the screen, turn your head to aim"><span class="lvl" id="blowLvl"></span><span>🌬️ Blow</span><span class="arrow" id="blowArrow">↑</span></button>
 
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -121,6 +150,7 @@ import * as THREE from 'three';
 
 const VISION = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const FACE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
 
 const N = 9000;          // particles that build the shapes
 const SNOW_N = 700;      // ambient snow
@@ -130,6 +160,7 @@ const R = Math.random;
 const rr = (a, b) => a + R() * (b - a);
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const hue3 = h => { h = ((h % 1) + 1) % 1; return [clamp(Math.abs(h * 6 - 3) - 1, 0, 1), clamp(2 - Math.abs(h * 6 - 2), 0, 1), clamp(2 - Math.abs(h * 6 - 4), 0, 1)]; };
 function gauss() { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); }
 function unit() { const z = rr(-1, 1), a = R() * TAU, s = Math.sqrt(1 - z * z); return [Math.cos(a) * s, z, Math.sin(a) * s]; }
 
@@ -148,12 +179,13 @@ function shuffled(m) { const a = new Uint32Array(m); for (let i = 0; i < m; i++)
 
 function finalize(b, opt) {
   const m = b.o.length, perm = shuffled(m);
-  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), size = new Float32Array(N), alpha = new Float32Array(N), tw = new Float32Array(N), delay = new Float32Array(N), tag = new Uint8Array(N);
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), size = new Float32Array(N), alpha = new Float32Array(N), tw = new Float32Array(N), delay = new Float32Array(N), tag = new Uint8Array(N), ord = new Float32Array(N);
+  const jit = opt.jit ?? 0.22;
   for (let i = 0; i < N; i++) {
     const dup = i >= m, j = dup ? (R() * m) | 0 : perm[i], jt = dup ? 0.01 : 0;
     pos[i * 3] = b.p[j * 3] + (R() - .5) * jt; pos[i * 3 + 1] = b.p[j * 3 + 1] + (R() - .5) * jt; pos[i * 3 + 2] = b.p[j * 3 + 2] + (R() - .5) * jt;
     col[i * 3] = b.c[j * 3]; col[i * 3 + 1] = b.c[j * 3 + 1]; col[i * 3 + 2] = b.c[j * 3 + 2];
-    size[i] = b.s[j]; alpha[i] = b.a[j]; tw[i] = b.w[j]; delay[i] = b.o[j] * 1.05 + R() * 0.22; tag[i] = b.k[j];
+    size[i] = b.s[j]; alpha[i] = b.a[j]; tw[i] = b.w[j]; delay[i] = b.o[j] * 1.05 + R() * jit; tag[i] = b.k[j]; ord[i] = b.o[j];
   }
   let y0 = 1e9, y1 = -1e9, x0 = 1e9, x1 = -1e9;
   for (let i = 0; i < N; i++) { const x = pos[i * 3], y = pos[i * 3 + 1]; if (y < y0) y0 = y; if (y > y1) y1 = y; if (x < x0) x0 = x; if (x > x1) x1 = x; }
@@ -170,34 +202,50 @@ function finalize(b, opt) {
   let starC = null, ns = 0; const sc3 = [0, 0, 0];
   for (let i = 0; i < N; i++) if (tag[i] === 2) { ns++; sc3[0] += pos[i * 3]; sc3[1] += pos[i * 3 + 1]; sc3[2] += pos[i * 3 + 2]; }
   if (ns) starC = sc3.map(v => v / ns);
-  return { ...opt, pos, col, size, alpha, tw, delay, tag, starC, hx, hy };
+  return { ...opt, pos, col, size, alpha, tw, delay, tag, ord, starC, hx, hy, cy };
 }
 
 function genTree() {
   const b = new B(), H0 = -0.9, H1 = 0.86, RR = 0.8;
   const rad = t => { const f = 1 - ((t * 6) % 1); return RR * (1 - t) * (0.6 + 0.4 * f) + 0.025; };
   const yAt = t => H0 + t * (H1 - H0);
-  for (let k = 0; k < N * 0.62; k++) {
+  const ordA = (t, a) => t * 0.93 + ((((a / TAU) % 1) + 1) % 1) * 0.07;   // builds in a spiral, layer by layer
+  for (let k = 0; k < N * 0.58; k++) {
     const t = Math.min(0.995, 1 - Math.sqrt(R())), a = R() * TAU, r = rad(t) * (0.72 + 0.28 * Math.sqrt(R()));
     const y = yAt(t) + (R() - .5) * 0.03 - (1 - ((t * 6) % 1)) * 0.045;
     let c;
     if (R() < 0.07) c = [0.85, 0.95, 1];
     else { const g = rr(0.45, 0.95); c = [0.07 + g * 0.12, 0.33 + g * 0.55, 0.14 + g * 0.2]; }
-    b.add(Math.cos(a) * r, y, Math.sin(a) * r, ...c, rr(0.8, 1.5), t, rr(0.5, 0.8), 0.15);
+    b.add(Math.cos(a) * r, y, Math.sin(a) * r, ...c, rr(0.8, 1.5), ordA(t, a), rr(0.5, 0.8), 0.15);
   }
   const lightPal = [[1, .25, .3], [.35, .6, 1], [1, .85, .3], [.4, 1, .5], [1, .5, .9]];
   const bulbs = 120;
-  for (let k = 0; k < N * 0.11; k++) {
+  // garlands (tag 3): bulb strands, rainbow tinsel and little gold bells spiralling up. They arrive in the jingle-bell step.
+  for (let k = 0; k < N * 0.09; k++) {
     const strand = k % 2, bi = (R() * bulbs) | 0, s = (bi + 0.5) / bulbs, t = s * 0.95;
     const a = s * 5.5 * TAU + strand * Math.PI, r = rad(t) * 1.03 + 0.015, j = 0.012;
     const c = strand === 0 ? [1, .78, .35] : lightPal[bi % 5];
-    b.add(Math.cos(a) * r + (R() - .5) * j, yAt(t) + (R() - .5) * j, Math.sin(a) * r + (R() - .5) * j, ...c, rr(1.3, 2.0), t, 1, 1);
+    b.add(Math.cos(a) * r + (R() - .5) * j, yAt(t) + (R() - .5) * j, Math.sin(a) * r + (R() - .5) * j, ...c, rr(1.3, 2.0), t, 1, 1, 3);
+  }
+  for (let k = 0; k < N * 0.10; k++) {
+    const strand = k % 2, s = R(), t = s * 0.95, a = s * 5.5 * TAU + strand * Math.PI + gauss() * 0.04, r = rad(t) * 1.07 + 0.025 + gauss() * 0.012;
+    const c = strand === 0 ? hue3(s * 3).map(v => 0.25 + 0.75 * v) : [[.72, .38, 1], [1, .42, .82], [1, .8, .32]][Math.floor(s * 36) % 3];
+    b.add(Math.cos(a) * r, yAt(t) + gauss() * 0.024 - 0.02, Math.sin(a) * r, ...c, rr(1.2, 1.7), t, 1, 0.35, 3);
+  }
+  const NB = 18, perBell = Math.floor(N * 0.03 / NB);
+  for (let q = 0; q < NB; q++) {
+    const strand = q % 2, s = (q + 0.5) / NB, t = s * 0.95, a = s * 5.5 * TAU + strand * Math.PI, r = rad(t) * 1.1 + 0.03;
+    const bx = Math.cos(a) * r, by = yAt(t) - 0.06, bz = Math.sin(a) * r;
+    for (let k = 0; k < perBell; k++) {
+      const v = R(), th = R() * TAU, br = 0.012 + 0.045 * Math.pow(1 - v, 1.6), clap = k < 3;
+      b.add(bx + (clap ? 0 : Math.cos(th) * br), by + (clap ? -0.05 : v * 0.1 - 0.045), bz + (clap ? 0 : Math.sin(th) * br), 1, rr(.75, .88), .28, clap ? 1.6 : rr(1.1, 1.5), t, 1, 0.9, 3);
+    }
   }
   const ornPal = [[1, .14, .2], [1, .78, .3], [.3, .5, 1], [.92, .92, 1], [1, .3, .75]];
   const orn = [];
   for (let c = 0; c < 44; c++) {
     const t = 0.05 + (1 - Math.sqrt(R())) * 0.83, a = R() * TAU, r = rad(t) * 0.98;
-    orn.push({ x: Math.cos(a) * r, y: yAt(t) - 0.02, z: Math.sin(a) * r, c: ornPal[c % 5], t, rad: rr(0.03, 0.05) });
+    orn.push({ x: Math.cos(a) * r, y: yAt(t) - 0.02, z: Math.sin(a) * r, c: ornPal[c % 5], t: ordA(t, a), rad: rr(0.03, 0.05) });
   }
   for (let k = 0; k < N * 0.09; k++) {
     const o = orn[k % orn.length], d = unit(), q = o.rad * (0.85 + 0.15 * R()), f = 0.8 + 0.2 * R();
@@ -213,9 +261,10 @@ function genTree() {
     b.add(flip ? u : depth, SY + v, flip ? depth : u, 1, rr(0.78, 0.92), rr(0.35, 0.6), core ? rr(2.2, 3.2) : rr(1.3, 2.2), 1.0, 1, 0.8, 2);
   }
   for (let k = 0; k < N * 0.03; k++) { const a = R() * TAU, r = 0.085 * (0.85 + 0.15 * R()); b.add(Math.cos(a) * r, rr(-1.08, -0.9), Math.sin(a) * r, .55, .3, .13, 1, 0, 0.8, 0, 1); }
-  for (let k = 0; k < N * 0.05; k++) { const a = R() * TAU, r = 0.2 + Math.pow(R(), 0.7) * 0.9; b.add(Math.cos(a) * r, -1.08 + R() * 0.02, Math.sin(a) * r, .8, .88, 1, rr(0.6, 1.1), 0, rr(.25, .5), .5, 1); }
-  for (let k = 0; k < N * 0.04; k++) { const t = R(), a = R() * TAU, r = rad(t) * rr(1.15, 1.6); b.add(Math.cos(a) * r, yAt(t) + rr(-.05, .05), Math.sin(a) * r, 1, .92, .7, rr(.5, .9), t, .5, 1); }
-  return finalize(b, { name: 'Christmas Tree', icon: '🎄', spin: 'yaw', tilt: -0.1 });
+  for (let k = 0; k < N * 0.03; k++) { const t = R(), a = R() * TAU, r = rad(t) * rr(1.15, 1.6); b.add(Math.cos(a) * r, yAt(t) + rr(-.05, .05), Math.sin(a) * r, 1, .92, .7, rr(.5, .9), ordA(t, a), .5, 1); }
+  const sh = finalize(b, { name: 'Christmas Tree', icon: '🎄', spin: 'yaw', tilt: -0.1, jit: 0.03 });
+  sh.yAt = t => yAt(t) - sh.cy; sh.radAt = t => RR * (1 - t) + 0.025; sh.yBase = -1.08 - sh.cy;
+  return sh;
 }
 
 function genSnowman() {
@@ -427,7 +476,11 @@ function updateCover() {
 /* ---------------------------------------------------------------- state */
 let shapes = [];
 let cur = 0, mode = 'idle', formT0 = 0, squeezeT0 = 0, T = 0, burstAt = -10;
-let rot = 0, rotVel = 0.35, userRot = 0, userScale = 1;
+let rot = 0, rotVel = 0, userRot = 0, userScale = 1;   // no auto-spin: rot only moves when you twist an open hand
+const TWIST_GAIN = 2, FIST_HOLD = 650;            // twist: shape turns 2x your hand; fists must be held this long (ms)
+let twisting = false, twistPrev = null, twistVel = 0, twistQuiet = 0;
+let fistArmed = true, fistT0 = 0, fistSeen = 0, fistP = 0, fistHands = [], lastAnyPinch = -1e9, openSince = 0, goneSince = 0;
+let windAmt = 0, windX = 0, faceYaw = 0, faceSeen = -10, faceOverride = null;
 const center = new THREE.Vector3(), basePos = new THREE.Vector3();
 const place = new THREE.Vector3();   // where the shape sits; pinch-drag moves it
 let pinchMode = 'none', grab = null, bothFist = 0, lastPinchT = -10, tipsTimer = 0;
@@ -458,7 +511,7 @@ function finishBuild() {
   mode = 'form'; formT0 = T - 10; starState = 'none'; autoBuild = false;
   const sh = shapes[cur], top = sh.starC ? worldOf(sh, sh.starC) : center;
   emitSparks(top.x, top.y, top.z, 220, 3.2); emitSparks(center.x, center.y, center.z, 120, 2.5);
-  sfx.finale(); showToast(cur === 0 ? '✨ Merry Christmas! ✨' : `${sh.icon}  ${sh.name}`); updateHint();
+  sfx.finale(); showToast(cur === 0 ? (cer.stage < 7 ? '⭐ The star is lit!' : '✨ Merry Christmas! ✨') : `${sh.icon}  ${sh.name}`); updateHint();
 }
 function buildScale(sh) { return baseScale(sh) * userScale; }
 function startDance() { if (dancing) return; dancing = true; startMusic(); showToast('🎶 Dance!'); }
@@ -487,6 +540,8 @@ function baseScale(sh) { return Math.min(0.40 * VH / sh.hy, 0.44 * VW / sh.hx); 
 
 function form(i = cur) {
   const was = mode;
+  if (i !== 0 && cur === 0) { cerReset(false); userScale = 1; userRot = 0; place.set(0, 0, 0); }
+  else if (i === 0 && cur !== 0) { cer.stage = 7; cer.garl = 1; cer.floorRip = -1; gShown.fill(1); }   // morphing into the tree skips the ceremony
   cur = i; mode = 'form'; starState = 'none';
   if (was === 'form' || was === 'squeeze') {
     formT0 = T - 10;
@@ -504,13 +559,18 @@ function burst() {
     M.V[k * 3] = d[0] * sp; M.V[k * 3 + 1] = d[1] * sp + 1.2; M.V[k * 3 + 2] = d[2] * sp;
   }
   emitSparks(center.x, center.y, center.z, 160, 3.5);
-  sfx.burst(); updateHint();
+  sfx.burst(); cerReset(true); updateHint();
 }
-function toggle() { if (mode === 'form') squeeze(); else if (mode === 'idle') { startBuild(null); autoBuild = true; } else if (mode === 'build') autoBuild = true; }
+function toggle() { if (cerOn()) { if (mode !== 'squeeze') cerAdvance(); return; } if (mode === 'form') squeeze(); else if (mode === 'idle') { startBuild(null); autoBuild = true; } else if (mode === 'build') autoBuild = true; }
 function pick(n) {
-  if (mode === 'build' || mode === 'squeeze') return;
+  if (mode === 'build' || mode === 'squeeze' || (n === cur && mode === 'form')) return;
   if (mode === 'form') form(n);
-  else { cur = n; renderBar(); updateHint(); showToast(`${shapes[cur].icon}  ${shapes[cur].name} — hold up your palm to build it`); }
+  else {
+    const was = cur; cur = n;
+    if (n === 0) cerReset(true); else if (was === 0) { cerReset(false); userScale = 1; place.set(0, 0, 0); }
+    renderBar(); updateHint();
+    showToast(n === 0 ? '🎄 Christmas Tree — sprinkle some stars to begin' : `${shapes[cur].icon}  ${shapes[cur].name} — hold up your palm to build it`);
+  }
 }
 function next(dir = 1) { pick((cur + dir + shapes.length) % shapes.length); }
 
@@ -529,10 +589,12 @@ function emitSparks(x, y, z, count, speed = 1, warm = true) {
 
 function activeInBuild(i, sh, gate) {
   const tg = sh.tag[i];
-  if (built[i]) return !(tg === 2 && starState === 'none');
+  if (built[i]) return !(tg === 2 && (starState === 'none' || starState === 'snap'));
+  if (tg === 3) return false;                                                                    // garlands come later
+  if (cerOn() && tg <= 1 && sh.delay[i] <= gate) { built[i] = 1; spawnF[i] = 4; return true; }  // spirals in from the rainbow ring
   if (tg === 1) { built[i] = 1; spawnF[i] = 1; return true; }                                  // base drops onto the palm
   if (tg === 0 && sh.delay[i] <= gate) { built[i] = 1; spawnF[i] = T - swirlSeen < 0.3 ? 2 : 0; return true; } // pours out of the swirling hand
-  if (tg === 2 && starState !== 'none') { built[i] = 1; spawnF[i] = 2; return true; }
+  if (tg === 2 && starState !== 'none' && starState !== 'snap') { built[i] = 1; spawnF[i] = 2; return true; }
   return false;
 }
 
@@ -545,17 +607,28 @@ function update(dt) {
   if (mode === 'build') {
     if (starState === 'none') {
       buildP = Math.min(1, buildP + pendingSwirl / TREE_TURNS + (autoBuild ? dt / 2.6 : 0));
-      if (buildP >= 1 && T - baseT0 > 0.6) { if (sh.starC) { starState = 'held'; sfx.morph(); updateHint(); } else finishBuild(); }
+      if (buildP >= 1 && T - baseT0 > 0.6) {
+        if (cerOn()) { starState = 'snap'; autoBuild = false; sfx.morph(); cerGo(2); }   // the ring waits over the tip for a snap
+        else if (sh.starC) { starState = 'held'; sfx.morph(); updateHint(); } else finishBuild();
+      }
     } else if (starState === 'held') {
       starP = Math.min(1, starP + pendingSwirl / STAR_TURNS + (autoBuild ? dt / 1.2 : 0));
       if (starP >= 1) { starState = 'flying'; starFlyT = T; sfx.launch(); updateHint(); }
     } else if (starState === 'flying' && T - starFlyT > 0.75) finishBuild();
   }
+  // jingle-bell step: a pointing finger swirling sends the garlands up the tree
+  if (cerOn() && cer.stage === 3 && mode === 'form') {
+    const before = cer.garl;
+    cer.garl = Math.min(1, cer.garl + pendingSwirl / GARL_TURNS + (cer.auto ? dt / 2.4 : 0));
+    if (cer.garl > before && T > cer.jingleT) { sfx.jingle(); cer.jingleT = T + 0.16; }
+    if (cer.garl >= 1) { cer.auto = false; sfx.form(); cerGo(4); }
+  }
   pendingSwirl = 0;
 
-  // slow auto-spin (paused while two hands are steering it)
-  rotVel = pinchMode === 'two' ? 0 : lerp(rotVel, 0.35, 1 - Math.exp(-dt * 0.8));
-  rot += rotVel * dt;
+  // no auto-spin. A twist turns it directly; let go and it coasts to a stop
+  if (!twisting) { rotVel *= Math.exp(-dt * 1.8); if (Math.abs(rotVel) < 0.01) rotVel = 0; rot += rotVel * dt; }
+  updateBlow(dt);
+  const wTop = windAmt * WIND_F, wdx = windX, wdz = -Math.sqrt(Math.max(0, 1 - windX * windX)) * 0.85, wdy = 0.18;
 
   // dance: bounce on the beat, squash on landing, sway, lean toward the hands
   danceAmt = lerp(danceAmt, dancing ? 1 : 0, 1 - Math.exp(-dt * (dancing ? 6 : 3)));
@@ -575,9 +648,8 @@ function update(dt) {
   curSc = sc;
 
   let yaw = 0, roll = 0;
-  if (sh.spin === 'yaw') yaw = (sh.wobbleYaw ? Math.sin(T * 0.6) * 0.5 : rot) + userRot;
-  else if (sh.spin === 'roll') { roll = rot * 0.4 + userRot; yaw = Math.sin(T * 0.6) * 0.35; }
-  else yaw = Math.sin(T * 0.5) * 0.3 + userRot;
+  if (sh.spin === 'roll') roll = -rot * 0.5 + userRot;   // a snowflake spins flat, the same way your hand turns
+  else yaw = rot + userRot;
   const swayZ = Math.sin(bpos * Math.PI) * 0.16 * danceAmt + danceLean;
   mat.makeRotationZ(swayZ);
   mat.multiply(tmp.makeRotationX(sh.tilt || 0));
@@ -586,7 +658,8 @@ function update(dt) {
   const sq = kick * 0.14; mat.multiply(tmp.makeScale(1 + sq * 0.5, 1 - sq, 1 + sq * 0.5));
   const e = mat.elements, m00 = e[0], m01 = e[4], m02 = e[8], m10 = e[1], m11 = e[5], m12 = e[9], m20 = e[2], m21 = e[6], m22 = e[10];
   curM.set([m00, m01, m02, m10, m11, m12, m20, m21, m22]);
-  const building = mode === 'build', gate = buildP * 1.27, sC = sh.starC, holdStar = building && starState === 'held';
+  const building = mode === 'build', gate = buildP * (cerOn() ? 1.1 : 1.27), sC = sh.starC, holdStar = building && starState === 'held';
+  const garlGate = !cerOn() ? 2 : cer.stage >= 3 ? cer.garl * 1.03 : -1;
   const starK = sc * 1.35;
 
   const { P, V, C, S, A, W } = M, sp = sh.pos, scol = sh.col;
@@ -599,7 +672,7 @@ function update(dt) {
       const tx = center.x + (R() - .5) * 0.06 * sc, ty = center.y + (R() - .5) * 0.06 * sc, tz = center.z;
       V[i3] += ((tx - P[i3]) * 70 - V[i3] * 11) * dt; V[i3 + 1] += ((ty - P[i3 + 1]) * 70 - V[i3 + 1] * 11) * dt; V[i3 + 2] += ((tz - P[i3 + 2]) * 70 - V[i3 + 2] * 11) * dt;
       A[i] = lerp(A[i], 1, cl);
-    } else if ((mode === 'form' && tf > sh.delay[i]) || (building && activeInBuild(i, sh, gate))) {
+    } else if ((mode === 'form' && tf > sh.delay[i] && (sh.tag[i] !== 3 || sh.ord[i] < garlGate)) || (building && activeInBuild(i, sh, gate))) {
       const sx = sp[i3], sy = sp[i3 + 1], sz = sp[i3 + 2], ph = M.Ph[i] * 40;
       let tx, ty, tz;
       if (holdStar && sh.tag[i] === 2) {
@@ -610,17 +683,36 @@ function update(dt) {
         ty = center.y + sc * (m10 * sx + m11 * sy + m12 * sz) + Math.cos(T * 1.1 + ph) * 0.006;
         tz = center.z + sc * (m20 * sx + m21 * sy + m22 * sz);
       }
+      if (sh.tag[i] === 3 && !gShown[i]) { gShown[i] = 1; spawnF[i] = 5; }
       if (spawnF[i]) {
-        if (spawnF[i] === 1) { P[i3] = tx + (R() - .5) * 0.05; P[i3 + 1] = ty + VH * 0.55 + R() * 0.5; P[i3 + 2] = tz; V[i3] = 0; V[i3 + 1] = -2; V[i3 + 2] = 0; }
+        const sf = spawnF[i];
+        if (sf === 6) {   // the star, lit in place
+          P[i3] = tx + (R() - .5) * 0.02; P[i3 + 1] = ty + (R() - .5) * 0.02; P[i3 + 2] = tz; const d = unit(); V[i3] = d[0] * .6; V[i3 + 1] = d[1] * .6; V[i3 + 2] = d[2] * .6;
+          C[i3] = 1; C[i3 + 1] = 1; C[i3 + 2] = .85; S[i] = 4.5; A[i] = 1;
+        } else if (sf >= 4) {   // 4: swirls in from the rainbow ring · 5: a garland sweeping round into place
+          const rx = tx - center.x, rz = tz - center.z, k = sf === 4 ? 1.8 : 2.3, ca = sf === 4 ? 1 : 0.62, sa = sf === 4 ? 0 : 0.78;
+          const qx = (rx * ca - rz * sa) * k, qz = (rx * sa + rz * ca) * k;
+          P[i3] = center.x + qx; P[i3 + 1] = ty + (sf === 4 ? 0.04 : -0.12) * sc; P[i3 + 2] = center.z + qz;
+          V[i3] = -qz * 4; V[i3 + 1] = sf === 4 ? 0.5 : 1.2; V[i3 + 2] = qx * 4; S[i] = 1.5; A[i] = 1;
+          if (sf === 4) { C[i3] = .8; C[i3 + 1] = .75; C[i3 + 2] = 1; }
+        } else if (sf === 1) { P[i3] = tx + (R() - .5) * 0.05; P[i3 + 1] = ty + VH * 0.55 + R() * 0.5; P[i3 + 2] = tz; V[i3] = 0; V[i3 + 1] = -2; V[i3 + 2] = 0; }
         else { P[i3] = swirlTip.x + (R() - .5) * 0.12; P[i3 + 1] = swirlTip.y + (R() - .5) * 0.12; P[i3 + 2] = swirlTip.z; V[i3] = (R() - .5) * 2; V[i3 + 1] = (R() - .5) * 2; V[i3 + 2] = 0; C[i3] = 1; C[i3 + 1] = .9; C[i3 + 2] = .6; S[i] = 1.6; A[i] = 1; }
         spawnF[i] = 0;
       }
       V[i3] += ((tx - P[i3]) * K - V[i3] * Cd) * dt; V[i3 + 1] += ((ty - P[i3 + 1]) * K - V[i3 + 1] * Cd) * dt; V[i3 + 2] += ((tz - P[i3 + 2]) * K - V[i3 + 2] * Cd) * dt;
+      if (wTop > 0.01) {
+        // wind: a gusty push that the spring pulls back when you stop blowing; the top and edges move most
+        const hgt = clamp((ty - center.y) / Math.max(0.2, sc) + 0.6, 0.25, 1.6);
+        const g = wTop * hgt * (0.55 + 0.45 * Math.sin(T * 9 + ph * 1.7)) * (0.7 + 0.6 * M.Ph[i]);
+        V[i3] += (wdx * g + Math.sin(T * 6.3 + ph) * g * 0.35) * dt;
+        V[i3 + 1] += (wdy * g + Math.cos(T * 5.1 + ph) * g * 0.3) * dt;
+        V[i3 + 2] += (wdz * g) * dt;
+      }
       C[i3] = lerp(C[i3], scol[i3], cl); C[i3 + 1] = lerp(C[i3 + 1], scol[i3 + 1], cl); C[i3 + 2] = lerp(C[i3 + 2], scol[i3 + 2], cl);
       S[i] = lerp(S[i], sh.size[i], cl); A[i] = lerp(A[i], sh.alpha[i], cl); W[i] = lerp(W[i], sh.tw[i], cl);
     } else {
       // drifting snow (also what an explosion settles into)
-      const svx = Math.sin(T * sway[i] + M.Ph[i] * 30) * 0.18, svy = -fall[i];
+      const svx = Math.sin(T * sway[i] + M.Ph[i] * 30) * 0.18 + wdx * windAmt * 2.2, svy = -fall[i] + windAmt * 0.5;
       V[i3] = lerp(V[i3], svx, vl); V[i3 + 1] = lerp(V[i3 + 1], svy, vl); V[i3 + 2] = lerp(V[i3 + 2], 0, vl);
       C[i3] = lerp(C[i3], .8, slow); C[i3 + 1] = lerp(C[i3 + 1], .88, slow); C[i3 + 2] = lerp(C[i3 + 2], 1, slow);
       S[i] = lerp(S[i], .7, slow); W[i] = lerp(W[i], .35, slow);
@@ -631,12 +723,14 @@ function update(dt) {
     P[i3] += V[i3] * dt; P[i3 + 1] += V[i3 + 1] * dt; P[i3 + 2] += V[i3 + 2] * dt;
   }
   M.flush();
+  updateDeco(dt);
 
   // ambient snow
   const sa = snowOn ? 0.35 : 0;
   for (let i = 0; i < SNOW_N; i++) {
     const i3 = i * 3;
-    SNOW.P[i3] += Math.sin(T * SNOW.V[i3] + SNOW.Ph[i] * 30) * 0.15 * dt; SNOW.P[i3 + 1] -= SNOW.V[i3 + 1] * dt;
+    SNOW.P[i3] += (Math.sin(T * SNOW.V[i3] + SNOW.Ph[i] * 30) * 0.15 + wdx * windAmt * 1.6) * dt; SNOW.P[i3 + 1] -= SNOW.V[i3 + 1] * (1 - windAmt * 0.6) * dt;
+    if (SNOW.P[i3] > VW * 0.68) SNOW.P[i3] = -VW * 0.68; else if (SNOW.P[i3] < -VW * 0.68) SNOW.P[i3] = VW * 0.68;
     if (SNOW.P[i3 + 1] < -VH * 0.75) { SNOW.P[i3 + 1] = VH * 0.75; SNOW.P[i3] = (R() - .5) * VW * 1.3; }
     SNOW.A[i] = lerp(SNOW.A[i], sa, 1 - Math.exp(-dt * 1.5));
   }
@@ -654,6 +748,380 @@ function update(dt) {
   SP.flush();
 }
 
+/* ---------------------------------------------------------------- the Christmas tree ceremony
+   ✨ rub your fingertips → stars rain down and a gold rune floor ripples out
+   🌀 swirl a finger → a rainbow ring rises and the tree spirals up under it, base first, tip last
+   🫰 snap → the ring vanishes and the star lights on top
+   ☝️ point up and swirl → garlands and jingle bells climb the tree
+   🙌 both open palms → presents pop up around the base
+   🫶 heart with both hands → a reindeer flies in and lands on the tree
+   👋 wave → snow falls from the top
+   Other shapes keep the simple flow (hold up a palm, circle a finger). */
+const CER_STEPS = [
+  { icon: '✨', name: 'Sprinkle', line: 'Rub your fingertips together to sprinkle stars' },
+  { icon: '🌀', name: 'Swirl', line: 'Swirl a finger to grow the tree' },
+  { icon: '🫰', name: 'Snap', line: 'Snap your fingers to light the star' },
+  { icon: '☝️', name: 'Point up & swirl', line: 'Point a finger up and swirl it for the jingle bells' },
+  { icon: '🙌', name: 'Open palms', line: 'Show both open palms for presents' },
+  { icon: '🫶', name: 'Heart', line: 'Make a heart with both hands' },
+  { icon: '👋', name: 'Wave', line: 'Wave to make it snow' },
+];
+const CER_SCALE = 0.74, CER_Y = 0.06, RF = 2.4, F_ASP = 0.2, R_ASP = 0.36, GARL_TURNS = 2, GIFT_N = 7, DEER_FLY = 1.8, DEER_S = 0.66, WAVE_A = 0.3;
+const cer = { stage: 0, floorRip: -1, ringOn: 0, ringT: 0, ringBurst: -10, garl: 0, auto: false, giftT0: -1, giftPopped: 0, deerT0: -1, landT: -1,
+  snowT: -10, doneT: -10, jingleT: 0, starQ: 0, nextStar: 0, rainT: 0 };
+const cerOn = () => cur === 0;
+const cerBusy = () => cerOn() && cer.stage > 0 && cer.stage < 7;   // mid-ceremony: dancing and shape switching wait
+const gShown = new Uint8Array(N);
+const easeOutBack = x => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2);
+const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+/* decoration particles, one cloud split into parts: floor, ripple rings, rainbow ring, presents, reindeer, snowflakes, shooting stars */
+const F_N = 4000, RP_N = 480, RG_N = 720, G_PER = 260, DR_N = 1300, FL_N = 900, HD_N = 12;
+const F0 = 0, RP0 = F_N, RG0 = RP0 + RP_N, GF0 = RG0 + RG_N, DR0 = GF0 + GIFT_N * G_PER, FL0 = DR0 + DR_N, HD0 = FL0 + FL_N, D_N = HD0 + HD_N;
+const D = makePoints(D_N);
+const dA = new Float32Array(D_N), dR = new Float32Array(D_N), dX = new Float32Array(D_N), dY = new Float32Array(D_N), dK = new Uint8Array(D_N);
+const dCol = new Float32Array(D_N * 3), dSz = new Float32Array(D_N), dAl = new Float32Array(D_N);
+function dSet(i, c, sz, al) { dCol[i * 3] = c[0]; dCol[i * 3 + 1] = c[1]; dCol[i * 3 + 2] = c[2]; dSz[i] = sz; dAl[i] = al; }
+// presents: where they sit on the floor (angle: π/2 = front and centre), size, box and ribbon colours
+const GIFTS = [
+  { a: 0.7, r: 0.95, w: .24, h: .2, c: [1, .16, .22], rb: [1, .85, .4] },
+  { a: 2.4, r: 1.0, w: .2, h: .27, c: [.25, .45, 1], rb: [1, .95, .85] },
+  { a: 1.62, r: 1.3, w: .25, h: .18, c: [.2, .85, .45], rb: [1, .3, .35] },
+  { a: 0.15, r: 1.2, w: .19, h: .24, c: [.75, .35, 1], rb: [1, .85, .4] },
+  { a: 2.95, r: 1.25, w: .18, h: .18, c: [1, .75, .25], rb: [1, .3, .35] },
+  { a: 1.05, r: 1.55, w: .2, h: .16, c: [1, .4, .75], rb: [1, 1, 1] },
+  { a: 2.15, r: 1.6, w: .19, h: .21, c: [.2, .85, .85], rb: [1, .85, .4] },
+];
+// a standing reindeer, facing left, drawn as glowing lines (hooves at y = 0)
+const DEER = [
+  [[0.05, 0.45], [0.2, 0.48], [0.4, 0.47], [0.55, 0.47], [0.62, 0.42], [0.6, 0.32], [0.52, 0.27]],
+  [[0.52, 0.27], [0.35, 0.25], [0.18, 0.25], [0.08, 0.26]],
+  [[0.08, 0.26], [0.02, 0.33], [0.0, 0.4], [-0.06, 0.52], [-0.12, 0.62]],
+  [[0.05, 0.45], [-0.01, 0.56], [-0.04, 0.66]],
+  [[-0.12, 0.62], [-0.22, 0.6], [-0.29, 0.62], [-0.28, 0.66], [-0.17, 0.71], [-0.1, 0.74], [-0.04, 0.66]],
+  [[-0.05, 0.72], [0.03, 0.77], [-0.02, 0.7]],
+  [[-0.11, 0.74], [-0.09, 0.86], [-0.03, 0.96], [0.06, 1.03], [0.14, 1.05]],
+  [[-0.09, 0.86], [-0.18, 0.93]], [[-0.03, 0.96], [-0.06, 1.08]], [[0.06, 1.03], [0.07, 1.13]],
+  [[-0.15, 0.74], [-0.19, 0.85], [-0.17, 0.97], [-0.12, 1.05]], [[-0.19, 0.85], [-0.27, 0.9]], [[-0.17, 0.97], [-0.24, 1.04]],
+  [[0.08, 0.26], [0.07, 0.13], [0.05, 0.0]],
+  [[0.17, 0.25], [0.22, 0.15], [0.14, 0.08], [0.12, 0.03]],
+  [[0.45, 0.26], [0.48, 0.13], [0.45, 0.0]],
+  [[0.54, 0.28], [0.6, 0.14], [0.57, 0.0]],
+  [[0.6, 0.44], [0.66, 0.5], [0.63, 0.43]],
+];
+(function genDeco() {
+  // gold rune floor: rings, spokes, scallops, rune dashes and an eight-point star
+  const pts = [], add = (r, a, br = 1) => pts.push([r, a, br]);
+  const ring = (r, n, br) => { for (let i = 0; i < n; i++) add(r + gauss() * 0.003, R() * TAU, br); };
+  ring(1, 420, 1); ring(0.975, 280, .75); ring(0.86, 300, .85); ring(0.6, 260, .95); ring(0.575, 200, .7); ring(0.36, 220, .95); ring(0.335, 160, .7); ring(0.14, 120, .9);
+  for (let s = 0; s < 16; s++) for (let i = 0; i < 22; i++) add(rr(0.36, 0.575), s / 16 * TAU + gauss() * 0.004, .8);
+  for (let s = 0; s < 24; s++) { const a0 = (s + .5) / 24 * TAU; for (let i = 0; i < 24; i++) { const th = i / 23 * Math.PI; add(0.6 + 0.2 * Math.sin(th), a0 + 0.1 * Math.cos(th) / 0.7, .9); } }
+  for (let s = 0; s < 72; s++) { const a0 = s / 72 * TAU; for (let i = 0; i < 8; i++) { if (s % 2) add(0.895 + i / 7 * 0.05, a0, .8); else add(0.92, a0 + (i / 7 - .5) * 0.05, .8); } }
+  for (let s = 0; s < 8; s++) { const a0 = s / 8 * TAU, a1 = a0 + TAU / 16; for (let i = 0; i < 20; i++) { const u = i / 19; add(lerp(0.335, 0.14, u), lerp(a0, a1, u), .85); add(lerp(0.335, 0.14, u), lerp(a0 + TAU / 8, a1, u), .85); } }
+  while (pts.length < F_N) add(rr(0.37, 0.99), R() * TAU, .3);
+  for (let k = 0; k < F_N; k++) { const [r, a, br] = pts[k], i = F0 + k, g = rr(.8, 1); dR[i] = r; dA[i] = a; dSet(i, [g, .78 * g, .42 * g], rr(.75, 1.05), .5 * br); }
+  // ripple rings
+  for (let k = 0; k < RP_N; k++) { const i = RP0 + k; dK[i] = k < RP_N / 2 ? 0 : 1; dA[i] = R() * TAU; dSet(i, [.85, .93, 1], 1.1, .9); }
+  // rainbow ring: three bands
+  for (let k = 0; k < RG_N; k++) { const i = RG0 + k; dK[i] = k % 3; dA[i] = R() * TAU; dSet(i, [1, 1, 1], rr(1.1, 1.5), .95); }
+  // presents: front, top and side faces, ribbon, bow (in tree units, sitting on y = 0)
+  for (let g = 0; g < GIFT_N; g++) {
+    const G = GIFTS[g], w = G.w, h = G.h, dp = w * 0.55;
+    for (let k = 0; k < G_PER; k++) {
+      const i = GF0 + g * G_PER + k, q = R(); let x, y, c = G.c, br = 1, sz = 1;
+      if (q < 0.34) {
+        if (R() < 0.55) { const e = (R() * 4) | 0, u = R(); x = e < 2 ? (u - .5) * w : (e === 2 ? -w / 2 : w / 2); y = e === 0 ? 0 : e === 1 ? h : u * h; br = 1.1; }
+        else { x = (R() - .5) * w; y = R() * h; br = 0.7; }
+      } else if (q < 0.52) { const u = R(), v = R(); x = (u - .5) * w + v * dp * 0.45; y = h + v * dp * 0.38; c = c.map(v => Math.min(1, v * 1.15 + 0.08)); }
+      else if (q < 0.62) { const v = R(); x = w / 2 + v * dp * 0.45; y = R() * h + v * dp * 0.38; br = 0.55; }
+      else if (q < 0.84) { c = G.rb; br = 1.2; sz = 1.1; const u = R(); if (R() < 0.5) { x = (R() - .5) * 0.025; y = u * h; } else { x = u * dp * 0.45 + (R() - .5) * 0.02; y = h + u * dp * 0.38; } }
+      else { c = G.rb; br = 1.3; sz = 1.2; const side = R() < .5 ? -1 : 1, th = R() * TAU, lr = 0.05; x = dp * 0.22 + side * (lr + Math.cos(th) * lr); y = h + dp * 0.19 + Math.sin(th) * lr * 0.7 + 0.02; }
+      dX[i] = x; dY[i] = y; dSet(i, [c[0] * br, c[1] * br, c[2] * br], rr(.75, 1.05) * sz, .95);
+    }
+  }
+  // reindeer: points spread evenly along its lines, plus brighter joints
+  const segs = []; let L = 0;
+  for (const line of DEER) for (let j = 0; j < line.length - 1; j++) { const a = line[j], b = line[j + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push([a, b, L, l]); L += l; }
+  const nJ = 160, nL = DR_N - nJ - 6;
+  for (let k = 0; k < DR_N; k++) {
+    const i = DR0 + k; let x, y, br = 1, sz = 1;
+    if (k < nL) { const u = (k + R() * 0.6) / nL * L, s = segs.find(s => u <= s[2] + s[3]) || segs[segs.length - 1], f = (u - s[2]) / s[3]; x = lerp(s[0][0], s[1][0], f) + gauss() * 0.004; y = lerp(s[0][1], s[1][1], f) + gauss() * 0.004; }
+    else if (k < nL + nJ) { const line = DEER[(R() * DEER.length) | 0], p = line[(R() * line.length) | 0]; x = p[0]; y = p[1]; br = 1.25; sz = 1.45; }
+    else { x = -0.2 + gauss() * 0.004; y = 0.67 + gauss() * 0.004; br = 1.3; sz = 1.3; }   // eye
+    dX[i] = x - 0.18; dY[i] = y; dSet(i, [.88 * br, .94 * br, 1 * br], rr(.8, 1.1) * sz, .95);
+  }
+  // snowflakes (dK = 1 while falling)
+  for (let k = 0; k < FL_N; k++) { const i = FL0 + k, gold = R() < 0.15; dA[i] = rr(0.35, 0.8); dR[i] = rr(0.3, 1.2); dX[i] = R(); dSet(i, gold ? [1, .85, .5] : [.9, .95, 1], gold ? rr(1.1, 1.6) : rr(.6, 1.1), gold ? .9 : .75); }
+  for (let k = 0; k < HD_N; k++) dSet(HD0 + k, [1, .95, .8], 3.2, 1);
+})();
+const heads = Array.from({ length: HD_N }, () => ({ on: false }));
+
+function cerGo(n) { cer.stage = n; renderSteps(); updateHint(); }
+function cerReset(layout = true) {
+  Object.assign(cer, { stage: 0, floorRip: -1, ringOn: 0, ringT: 0, garl: 0, auto: false, giftT0: -1, giftPopped: 0, deerT0: -1, landT: -1, snowT: -10, doneT: -10, starQ: 0, fast: false });
+  gShown.fill(0); for (const h of heads) h.on = false;
+  if (layout && cur === 0) { place.set(0, CER_Y * VH, 0); userScale = CER_SCALE; userRot = 0; rot = 0; rotVel = 0; }
+  renderSteps(); updateHint();
+}
+function sprinkle(n) { cer.starQ += n; }
+function shootStar() {
+  const h = heads.find(h => !h.on); if (!h) return;
+  const first = cerOn() && cer.stage === 0 && cer.floorRip < 0 && !heads.some(o => o.on && o.first);
+  Object.assign(h, { on: true, t0: T, first, dur: first ? 0.85 : rr(0.55, 0.8), r: first ? 0 : rr(0.15, 0.85), a: first ? Math.PI / 2 : rr(0.25, Math.PI - 0.25) });
+  h.x0 = fB[0] + (first ? rr(-0.04, 0.04) : rr(-0.35, 0.35)) * VW; h.y0 = VH * 0.5 + 0.3;
+  sfx.shoot();
+}
+function cerStartSwirl() {
+  if (cer.floorRip < 0) cer.floorRip = 1.4;   // B key skips the sprinkle
+  startBuild(null);
+  place.set(0, CER_Y * VH, 0); userScale = CER_SCALE; basePos.copy(place); center.copy(place);
+  cer.ringOn = 1; cer.ringT = 0; cer.garl = 0; gShown.fill(0);
+  cerGo(1);
+}
+function cerSnap() {
+  if (cer.stage !== 2) return;
+  cer.ringBurst = T; cer.ringOn = 0; starState = 'none';
+  const sh = shapes[0];
+  for (let i = 0; i < N; i++) if (sh.tag[i] === 2) spawnF[i] = 6;   // the star appears in place, in a flash
+  finishBuild();
+  const top = worldOf(sh, sh.starC); emitSparks(top.x, top.y, top.z, 160, 5); emitSparks(top.x, top.y, top.z, 80, 2, false);
+  cer.garl = 0; gShown.fill(0); cerGo(3);
+}
+function cerGifts() { if (cer.stage !== 4 || cer.giftT0 >= 0) return; cer.giftT0 = T; cer.giftPopped = 0; sfx.morph(); }
+function cerDeer() { if (cer.stage !== 5 || cer.deerT0 >= 0) return; cer.deerT0 = T; cer.landT = -1; sfx.launch(); }
+function cerSnow() {
+  cer.snowT = T; sfx.snow();
+  let n = 0;
+  for (let i = FL0; i < FL0 + FL_N && n < 320; i++) if (!dK[i]) { dK[i] = 1; n++; D.P[i * 3] = fB[0] + (R() - .5) * VW * 0.95; D.P[i * 3 + 1] = rr(0, VH * 0.5); D.P[i * 3 + 2] = rr(-.5, 1.2); D.A[i] = 0; }
+  for (let k = 0; k < 10; k++) emitSparks(fB[0] + (R() - .5) * VW * 0.8, VH * 0.42, 0.3, 14, 0.8, k % 2 === 0);
+}
+function cerDone() {
+  cer.doneT = T; cerGo(7);
+  showToast('✨ Merry Christmas! ✨'); sfx.phrase();
+  setTimeout(renderSteps, 4200);
+}
+function cerAdvance() {   // Space: do the current step without the camera
+  switch (cer.stage) {
+    case 0: if (mode === 'idle') sprinkle(cer.floorRip < 0 ? 1 : 3); break;
+    case 1: autoBuild = true; break;
+    case 2: cerSnap(); break;
+    case 3: cer.auto = true; break;
+    case 4: cerGifts(); break;
+    case 5: cerDeer(); break;
+    case 6: cerSnow(); break;
+    default: if (mode === 'form') squeeze();
+  }
+}
+function cerProgress() {
+  const s = cer.stage;
+  if (s === 1) return buildP;
+  if (s === 3) return cer.garl;
+  if (s === 4) return cer.giftT0 >= 0 ? cer.giftPopped / GIFT_N : palmsP;
+  if (s === 5) return cer.deerT0 >= 0 ? clamp((T - cer.deerT0) / DEER_FLY, 0, 1) : heartP;
+  if (s === 6) return Math.min(1, waveP);
+  return 0;
+}
+
+/* gesture reading for the ceremony (per-hand memory lives in h.st) */
+let bunchT0 = 0, bunchLast = -1e9, bunchSpan = 0, bunchPos = [0, 0], snapN = 0, snapC = -1e9, snapPos = [0, 0];
+let palmsT0 = 0, palmsP = 0, heartT0 = 0, heartP = 0, heartNow = false, waveP = 0, lastSwirlX = 0.5, lastSwirlY = 0.5, lastSnapT = -1e9, lastFlickT = -1e9, lastWaveT = -1e9;
+function cerGestures(now) {
+  // pointing up, and waving (the palm swinging side to side; a hand twisted in place doesn't count)
+  let wave = false; waveP = 0;
+  for (const h of hands) {
+    const st = h.st;
+    if (h.g === 'point') st.pointT = now;
+    if (h.ext >= 3 && !h.pinched && h.g !== 'point') {
+      const x = (h.pts[5][0] + h.pts[9][0] + h.pts[13][0] + h.pts[17][0]) / 4 * innerWidth / Math.max(20, h.size);   // knuckle row: steady when twisting, swings when waving
+      if (!st.wr) { st.wr = []; st.wx = x; st.wd = 0; }
+      if (st.wd >= 0) { if (x > st.wx) st.wx = x; else if (x < st.wx - WAVE_A) { st.wd = -1; st.wx = x; st.wr.push(now); } }
+      else { if (x < st.wx) st.wx = x; else if (x > st.wx + WAVE_A) { st.wd = 1; st.wx = x; st.wr.push(now); } }
+      while (st.wr.length && now - st.wr[0] > 1500) st.wr.shift();
+      waveP = Math.max(waveP, st.wr.length / 3);
+      if (st.wr.length >= 3) { st.wr.length = 0; wave = true; lastWaveT = now; }
+    } else st.wr = null;
+  }
+  // sprinkle: thumb, index and middle fingertips together (rubbing), or that bunch flicked open
+  const bh = hands.find(h => h.bunch);
+  if (bh) { if (!bunchT0) bunchT0 = now; bunchLast = now; bunchSpan = now - bunchT0; bunchPos = [bh.nx, bh.ny]; }
+  else if (now - bunchLast > 150) bunchT0 = 0;
+  let flick = false;
+  if (!bh && bunchSpan >= 120 && now - bunchLast < 350 && hands.some(h => h.ext >= 3 && h.pr > 0.7 && Math.hypot(h.nx - bunchPos[0], h.ny - bunchPos[1]) < 0.15)) { flick = true; bunchSpan = 0; lastFlickT = now; }
+  // snap: thumb on the middle fingertip for a moment, then they fly apart quickly
+  let snap = false;
+  for (const h of hands) {
+    if (h.snapD < 0.3 && h.snapD <= h.pr + 0.05) { snapN++; snapC = now; snapPos = [h.nx, h.ny]; }
+    else if (snapN >= 2 && now - snapC < 380 && h.snapD > 0.5 && Math.hypot(h.nx - snapPos[0], h.ny - snapPos[1]) < 0.15) { snap = true; snapN = 0; lastSnapT = now; }
+  }
+  if (now - snapC > 380) snapN = 0;
+  // both palms open
+  const open2 = hands.filter(h => h.g === 'open' && !h.pinched);
+  if (open2.length >= 2) { if (!palmsT0) palmsT0 = now; } else palmsT0 = 0;
+  palmsP = palmsT0 ? Math.min(1, (now - palmsT0) / 350) : 0;
+  // heart: the two thumb tips touch at the bottom, the two index tips touch above them
+  heartNow = false;
+  if (hands.length >= 2) {
+    const a = hands[0], b = hands[1], W = innerWidth, H = innerHeight, hs = Math.max(20, (a.size + b.size) / 2);
+    const d2 = (p, q) => Math.hypot((p[0] - q[0]) * W, (p[1] - q[1]) * H) / hs;
+    const up = ((a.pts[4][1] + b.pts[4][1]) - (a.pts[8][1] + b.pts[8][1])) / 2 * H / hs;
+    heartNow = d2(a.pts[4], b.pts[4]) < 0.6 && d2(a.pts[8], b.pts[8]) < 0.6 && up > 0.45 && Math.abs(a.nx - b.nx) * W / hs > 0.5;
+  }
+  if (heartNow) { if (!heartT0) heartT0 = now; } else heartT0 = 0;
+  heartP = heartT0 ? Math.min(1, (now - heartT0) / 250) : 0;
+
+  if (!cerOn()) return;
+  if (cer.stage === 0 && mode === 'idle' && T - burstAt > 1.2) {
+    if (bh && now - bunchT0 > 250 && T > cer.rainT) { sprinkle(1); cer.rainT = T + 0.35; }
+    if (flick) sprinkle(3);
+  } else if (cer.stage === 7 && mode === 'form' && flick && T - lastPinchT > 0.8) sprinkle(3);
+  if (cer.stage === 2 && snap) { sfx.snap(); cerSnap(); }
+  if (cer.stage === 4 && palmsP >= 1) cerGifts();
+  if (cer.stage === 5 && heartP >= 1) cerDeer();
+  if (wave && (cer.stage === 6 || cer.stage === 7) && mode === 'form') cerSnow();
+}
+function pickSwirlHand(needPoint, now) {
+  const c = hands.filter(h => !needPoint || now - (h.st.pointT || -1e9) < 450);
+  if (c.length <= 1) return c[0] || null;
+  let best = null, bd = 1e9;
+  for (const h of c) { const d = Math.hypot(h.pts[8][0] - lastSwirlX, h.pts[8][1] - lastSwirlY); if (d < bd) { bd = d; best = h; } }
+  if (bd < 0.12) return best;
+  return c.slice().sort((a, b) => (a.g === 'open') - (b.g === 'open') || a.still - b.still)[0];   // not the still open palm
+}
+
+/* move and light the decorations every frame */
+const fB = [0, 0, 0];
+function updateDeco(dt) {
+  const tree = shapes[0], live = cerOn() && mode !== 'squeeze';
+  const P = D.P, C = D.C, S = D.S, A = D.A, W = D.W;
+  const kA = 1 - Math.exp(-dt * 6), kC = 1 - Math.exp(-dt * 4);
+  const yaw = cerOn() ? rot + userRot : 0, sc = curSc, m = curM, yB = tree.yBase;
+  if (cerOn()) { fB[0] = basePos.x + sc * m[1] * yB; fB[1] = basePos.y + sc * m[4] * yB; fB[2] = basePos.z + sc * m[7] * yB; }
+  const fS = sc * RF;
+  const floorXY = (r, a, o) => { const s = Math.sin(a), c = Math.cos(a); o[0] = fB[0] + fS * r * c; o[1] = fB[1] - fS * r * s * F_ASP; o[2] = fB[2] + r * s * 0.5; return s; };
+  const q = [0, 0, 0];
+
+  // stage bookkeeping
+  if (cer.floorRip >= 0 && cer.floorRip < 1.4) cer.floorRip = Math.min(1.4, cer.floorRip + dt / 1.3);
+  if (live && cer.stage === 0 && mode === 'idle' && cer.floorRip >= 1.1) cerStartSwirl();
+  if (cer.starQ > 0 && T > cer.nextStar) { cer.starQ--; cer.nextStar = T + 0.17; shootStar(); }
+  if (cer.stage === 4 && cer.giftT0 >= 0 && cer.giftPopped >= GIFT_N && T - cer.giftT0 > GIFT_N * 0.22 + 0.5) cerGo(5);
+  if (cer.stage === 5 && cer.landT >= 0 && T - cer.landT > 0.7) cerGo(6);
+  if (cer.stage === 6 && T - cer.snowT > 1.2 && T - cer.snowT < 5) cerDone();
+  if (cer.fast) { if (cer.stage === 2) cerSnap(); else if (cer.stage === 3) cer.auto = true; else if (cer.stage === 4) cerGifts(); else if (cer.stage === 5) cerDeer(); else if (cer.stage === 6 && T - cer.snowT > 5) cerSnow(); else if (cer.stage === 7) cer.fast = false; }
+
+  // gold floor: appears ring by ring behind the ripple
+  const floorOn = live && cer.floorRip >= 0, rip = cer.floorRip, ripOn = rip < 1.2;
+  for (let i = F0; i < F0 + F_N; i++) {
+    const r = dR[i], i3 = i * 3, s = floorXY(r, dA[i] - yaw, q);
+    P[i3] = q[0]; P[i3 + 1] = q[1]; P[i3 + 2] = q[2];
+    const shown = floorOn && r <= rip, fl = shown && ripOn ? Math.max(0, 1 - Math.abs(r - rip) / 0.07) : 0;
+    A[i] = lerp(A[i], shown ? dAl[i] * (0.75 + 0.25 * s) + fl * 0.6 : 0, kA);
+    C[i3] = lerp(C[i3], dCol[i3] + fl, kC); C[i3 + 1] = lerp(C[i3 + 1], dCol[i3 + 1] + fl, kC); C[i3 + 2] = lerp(C[i3 + 2], dCol[i3 + 2] + fl, kC);
+    S[i] = dSz[i] * (1 + fl * 0.8); W[i] = 0.12;
+  }
+  // ripple rings spreading out from where the first star landed
+  for (let i = RP0; i < RP0 + RP_N; i++) {
+    const i3 = i * 3, rr0 = rip - dK[i] * 0.22, vis = floorOn && rr0 > 0 && rip < 1.35;
+    floorXY(Math.max(0, rr0) * 1.02, dA[i], q); P[i3] = q[0]; P[i3 + 1] = q[1]; P[i3 + 2] = q[2];
+    A[i] = vis ? 0.9 * (1 - rip / 1.35) : lerp(A[i], 0, kA);
+    C[i3] = dCol[i3]; C[i3 + 1] = dCol[i3 + 1]; C[i3 + 2] = dCol[i3 + 2]; S[i] = dSz[i] * 1.2; W[i] = 0.2;
+  }
+  // rainbow ring: rises with the build, hovers over the tip, bursts on the snap
+  const ringVis = live && cer.ringOn, be = (T - cer.ringBurst) / 0.6, bursting = live && be >= 0 && be < 1;
+  cer.ringT = lerp(cer.ringT, cer.stage === 1 ? clamp(buildP * 1.12 - 0.02, 0, 1) : 1.07, 1 - Math.exp(-dt * 5));
+  const rt = Math.min(1, cer.ringT), yl = tree.yAt(rt) + Math.max(0, cer.ringT - 1) * 1.2 + (cer.stage === 2 ? Math.sin(T * 2.4) * 0.015 : 0);
+  const radL = Math.max(tree.radAt(rt) * 1.25 + 0.1, 0.27) * (bursting ? 1 + be * 2.5 : 1);
+  const ax = basePos.x + sc * m[1] * yl, ay = center.y + sc * m[4] * yl, az = basePos.z + sc * m[7] * yl;
+  for (let i = RG0; i < RG0 + RG_N; i++) {
+    const i3 = i * 3, b = dK[i], ang = dA[i] + T * 1.8, s = Math.sin(ang), c = Math.cos(ang), rad = radL * (1 + b * 0.08);
+    P[i3] = ax + sc * rad * c; P[i3 + 1] = ay - sc * rad * s * R_ASP + b * 0.012 * sc; P[i3 + 2] = az + s * 0.3;
+    const h = hue3(dA[i] / TAU + T * 0.12 + b * 0.08);
+    C[i3] = 0.35 + 0.65 * h[0]; C[i3 + 1] = 0.35 + 0.65 * h[1]; C[i3 + 2] = 0.35 + 0.65 * h[2];
+    A[i] = ringVis ? (0.55 + 0.45 * Math.max(0, s)) * 0.95 : bursting ? (1 - be) * 0.9 : lerp(A[i], 0, kA);
+    S[i] = dSz[i]; W[i] = 0.3;
+  }
+  // presents pop up one after another
+  for (let g = 0; g < GIFT_N; g++) {
+    const G = GIFTS[g], pt = cer.giftT0 >= 0 ? T - (cer.giftT0 + g * 0.22) : -1, vis = live && pt >= 0;
+    const s = floorXY(G.r / RF, G.a - yaw, q), gx = q[0], gy = q[1], gz = q[2];
+    if (vis && g >= cer.giftPopped) { cer.giftPopped = g + 1; sfx.pop(); emitSparks(gx, gy + 0.12 * sc, gz, 30, 1.4); }
+    const k = sc * (vis ? easeOutBack(Math.min(1, pt / 0.45)) : 1) * (1 + s * 0.1), al = s > -0.25 ? 1 : 0.4;
+    for (let i = GF0 + g * G_PER; i < GF0 + (g + 1) * G_PER; i++) {
+      const i3 = i * 3;
+      P[i3] = gx + dX[i] * k; P[i3 + 1] = gy + dY[i] * k; P[i3 + 2] = gz + 0.05;
+      A[i] = vis ? dAl[i] * al : lerp(A[i], 0, kA);
+      C[i3] = dCol[i3]; C[i3 + 1] = dCol[i3 + 1]; C[i3 + 2] = dCol[i3 + 2]; S[i] = dSz[i]; W[i] = 0.15;
+    }
+  }
+  // reindeer: flies in from the top right in an arc, levels out and lands in the middle of the tree
+  const dOn = live && cer.deerT0 >= 0;
+  let dcx = 0, dcy = 0, dcz = 0, th = 0, dk = 1, bob = 0;
+  if (dOn) {
+    const p = clamp((T - cer.deerT0) / DEER_FLY, 0, 1), e = easeInOut(p), u = 1 - e;
+    const yl2 = tree.yAt(0.16), lx = basePos.x + sc * m[1] * yl2, ly = center.y + sc * m[4] * yl2, lz = basePos.z + sc * m[7] * yl2 + 0.7;
+    const sx = VW * 0.62, sy = VH * 0.62, cx2 = lx + VW * 0.4, cy2 = ly + VH * 0.02;
+    dcx = u * u * sx + 2 * u * e * cx2 + e * e * lx; dcy = u * u * sy + 2 * u * e * cy2 + e * e * ly; dcz = lz * e;
+    const vx = 2 * u * (cx2 - sx) + 2 * e * (lx - cx2), vy = 2 * u * (cy2 - sy) + 2 * e * (ly - cy2);
+    th = clamp(Math.atan2(-vy, -vx), -0.6, 0.6) * (1 - e); dk = 0.5 + 0.5 * e;
+    if (p < 1) {
+      bob = Math.sin(T * 10) * 0.04 * sc * (1 - e);
+      emitSparks(dcx + 0.12 * sc, dcy + 0.35 * sc * DEER_S * dk, dcz, 3, 0.35, R() < 0.5);
+      if (T > cer.jingleT) { sfx.jingle(); cer.jingleT = T + 0.14; }
+    } else {
+      if (cer.landT < 0) { cer.landT = T; emitSparks(dcx, dcy + 0.3 * sc, dcz, 160, 2.6); emitSparks(dcx, dcy + 0.3 * sc, dcz, 60, 1.6, false); sfx.form(); }
+      const t2 = T - cer.landT; bob = Math.exp(-t2 * 5) * Math.sin(t2 * 18) * 0.05 * sc;
+    }
+  }
+  const DS = sc * DEER_S * dk, cth = Math.cos(th), sth = Math.sin(th);
+  for (let i = DR0; i < DR0 + DR_N; i++) {
+    const i3 = i * 3, x = dX[i], y = dY[i];
+    P[i3] = dcx + (x * cth - y * sth) * DS; P[i3 + 1] = dcy + bob + (x * sth + y * cth) * DS; P[i3 + 2] = dcz;
+    A[i] = dOn ? dAl[i] : lerp(A[i], 0, kA);
+    C[i3] = dCol[i3]; C[i3 + 1] = dCol[i3 + 1]; C[i3 + 2] = dCol[i3 + 2]; S[i] = dSz[i]; W[i] = 0.3;
+  }
+  // snowflakes and sparkles falling from the top (heavy after a wave, then a gentle snowfall that stays)
+  const snowLvl = !live ? 0 : T - cer.snowT < 5 ? 1 : cer.stage >= 7 ? 0.3 : 0;
+  for (let i = FL0; i < FL0 + FL_N; i++) {
+    const i3 = i * 3;
+    if (!dK[i]) {
+      A[i] = lerp(A[i], 0, kA);
+      if (snowLvl > 0 && R() < snowLvl * dt * 0.3) { dK[i] = 1; P[i3] = fB[0] + (R() - .5) * VW * 0.95; P[i3 + 1] = VH * 0.5 + R() * 0.4; P[i3 + 2] = rr(-0.5, 1.2); A[i] = 0; }
+      continue;
+    }
+    P[i3] += Math.sin(T * dR[i] * 2 + i) * 0.12 * dt; P[i3 + 1] -= dA[i] * dt;
+    A[i] = lerp(A[i], live ? dAl[i] : 0, kA); S[i] = dSz[i]; W[i] = 0.8;
+    C[i3] = dCol[i3]; C[i3 + 1] = dCol[i3 + 1]; C[i3 + 2] = dCol[i3 + 2];
+    if (P[i3 + 1] < fB[1] - dX[i] * fS * F_ASP * 1.6 || P[i3 + 1] < -VH * 0.55) dK[i] = 0;
+  }
+  // shooting stars from the sprinkle
+  for (let k = 0; k < HD_N; k++) {
+    const h = heads[k], i = HD0 + k, i3 = i * 3;
+    if (!h.on) { A[i] = 0; continue; }
+    const e = Math.min(1, (T - h.t0) / h.dur), e2 = e * e;
+    floorXY(h.r, h.a - yaw, q);
+    const x = lerp(h.x0, q[0], e2), y = lerp(h.y0, q[1], e2), z = lerp(0, q[2], e2);
+    P[i3] = x; P[i3 + 1] = y; P[i3 + 2] = z; A[i] = 1; S[i] = dSz[i]; W[i] = 0.5;
+    C[i3] = dCol[i3]; C[i3 + 1] = dCol[i3 + 1]; C[i3 + 2] = dCol[i3 + 2];
+    emitSparks(x, y, z, 2, 0.15, true);
+    if (e >= 1) {
+      h.on = false; emitSparks(x, y, z, 45, 1.5); sfx.land();
+      if (h.first && cerOn() && cer.stage === 0 && cer.floorRip < 0) { cer.floorRip = 0; sfx.base(); updateHint(); }
+    }
+  }
+  D.flush();
+}
+
+const stepsEl = document.getElementById('steps'), stageTrack = document.querySelector('#stage .track');
+let stepsKey = '';
+function renderSteps() {
+  if (!stepsEl) return;
+  const show = started && cerOn() && (cer.stage < 7 || T - cer.doneT < 4);
+  stepsEl.style.opacity = show ? 1 : 0;
+  const key = `${cer.stage}`;
+  if (key === stepsKey) return; stepsKey = key;
+  stepsEl.innerHTML = '<div class="h">🎄 BUILD THE TREE</div>' + CER_STEPS.map((s, i) => `<div class="s ${i < cer.stage ? 'done' : i === cer.stage ? 'on' : ''}"><span class="i">${s.icon}</span>${s.name}</div>`).join('');
+}
+
 /* ---------------------------------------------------------------- hands */
 let tracker = null, lastVT = -1;
 const fx = document.getElementById('fx'), fxc = fx.getContext('2d');
@@ -664,21 +1132,29 @@ function toScreen(x, y) {
 function classify(lm) {
   const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
   const d = (a, b) => Math.hypot((lm[a].x - lm[b].x) * vw, (lm[a].y - lm[b].y) * vh);
+  // 3D distance (MediaPipe z is on roughly the same scale as x), so fingers that only overlap on screen don't count as a pinch
+  const d3 = (a, b) => Math.hypot((lm[a].x - lm[b].x) * vw, (lm[a].y - lm[b].y) * vh, ((lm[a].z || 0) - (lm[b].z || 0)) * vw);
+  const hand3 = (d3(0, 9) + d3(5, 17)) / 2, pr = d3(4, 8) / Math.max(1, hand3), snapD = d3(4, 12) / Math.max(1, hand3);
   const ext = [[8, 6], [12, 10], [16, 14], [20, 18]].map(([t, p]) => d(t, 0) > d(p, 0) * 1.12);
   const n = ext.filter(Boolean).length, palm = d(0, 9);
   let g = 'other';
-  if (n === 0 && d(8, 0) < d(6, 0) && d(12, 0) < d(10, 0)) g = 'fist';
-  else if (d(4, 8) < palm * 0.3) g = 'pinch';
+  const curled = [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => d(t, 0) < d(p, 0));
+  const tipsIn = [8, 12, 16, 20].reduce((s, t) => s + d(t, 9), 0) / 4 < palm * 0.8;
+  if (n === 0 && curled && tipsIn && pr > PINCH_ON) g = 'fist';
+  else if (pr < PINCH_ON) g = 'pinch';
   else if (ext[0] && ext[1] && !ext[2] && !ext[3]) g = 'peace';
+  else if (ext[0] && !ext[1] && !ext[2] && !ext[3] && (lm[8].y - lm[5].y) * vh < 0 && Math.abs((lm[8].x - lm[5].x) * vw) < -(lm[8].y - lm[5].y) * vh * 0.9) g = 'point';   // index up, roughly vertical
   else if (n >= 4) g = 'open';
-  return { g, n, pr: d(4, 8) / palm };
+  // sprinkle pose: thumb, index and middle fingertips together, fingers not folded into a fist
+  const bunch = g !== 'fist' && pr < 0.4 && snapD < 0.38 && d(8, 0) > d(6, 0) * 0.95 && d(12, 0) > d(10, 0) * 0.95;
+  return { g, n, pr, snapD, bunch };
 }
 
 let gCand = 'none', gCount = 0, gStable = 'none', peaceCool = 0, sparkTick = 0;
-const NEED = { fist: 4, peace: 6, pinch: 2, open: 3, other: 3, none: 4 };
-const LABEL = { fist: '✊ Fist', peace: '✌️ Peace', pinch: '🤏 Pinch', open: '✋ Open hand', other: '🖐 Hand', none: 'Show your hand' };
+const NEED = { fist: 4, peace: 6, pinch: 2, open: 3, point: 3, other: 3, none: 4 };
+const LABEL = { fist: '✊ Fist', peace: '✌️ Peace', pinch: '🤏 Pinch', open: '✋ Open hand', point: '☝️ Pointing up', other: '🖐 Hand', none: 'Show your hand' };
 function onGesture(g, now) {
-  if (g === 'peace' && mode !== 'build' && now > peaceCool) { peaceCool = now + 1200; next(1); }
+  if (g === 'peace' && mode !== 'build' && !cerBusy() && now > peaceCool) { peaceCool = now + 1200; next(1); }
 }
 const swirlHist = []; let swirlW = 0;
 function trackSwirl(h, now) {
@@ -697,7 +1173,7 @@ function trackSwirl(h, now) {
   swirlW = lerp(swirlW, d / Math.max(0.008, (a[0] - b[0]) / 1000), 0.25);
   if (Math.abs(swirlW) > 2.5 && Math.sign(d) === Math.sign(swirlW)) {
     swirlOn = true;
-    if (mode === 'build') pendingSwirl += Math.abs(d) / TAU;
+    if (mode === 'build' || (cerOn() && cer.stage === 3)) pendingSwirl += Math.abs(d) / TAU;
     emitSparks(swirlTip.x, swirlTip.y, swirlTip.z, 5, 0.8);
     if (now > sparkTick) { sparkTick = now + 90; sfx.rise(mode === 'build' ? (starState === 'none' ? buildP : 1) : R()); }
   }
@@ -709,30 +1185,44 @@ function handleHands(res, now) {
     const pts = lm.map(p => toScreen(p.x, p.y));
     const palmIdx = [0, 5, 9, 17];
     const nx = palmIdx.reduce((s, i) => s + pts[i][0], 0) / 4, ny = palmIdx.reduce((s, i) => s + pts[i][1], 0) / 4;
-    const { g, n, pr } = classify(lm);
+    const { g, n, pr, snapD, bunch } = classify(lm);
     const size = Math.hypot((pts[0][0] - pts[9][0]) * innerWidth, (pts[0][1] - pts[9][1]) * innerHeight);
-    hands.push({ pts, nx, ny, g, ext: n, size, pr });
+    hands.push({ pts, nx, ny, g, ext: n, size, pr, snapD, bunch });
   }
   hands.sort((a, b) => b.size - a.size);
   primary = hands[0] || null;
 
   // follow each hand from frame to frame: how long it's been still, and a steady pinch state
   const dtF = Math.min(0.1, (now - lastHandsT) / 1000); lastHandsT = now;
+  const matched = new Set(), dtE = Math.max(1 / 120, dtF);
   for (const h of hands) {
     let bd = 1e9, best = null;
-    for (const p of prevHands) { const d = Math.hypot(p.nx - h.nx, p.ny - h.ny); if (d < bd) { bd = d; best = p; } }
-    const same = best && bd < 0.08;
+    for (const p of prevHands) { if (matched.has(p)) continue; const d = Math.hypot(p.nx - h.nx, p.ny - h.ny); if (d < bd) { bd = d; best = p; } }
+    const same = best && bd < 0.12;
+    if (same) matched.add(best);
+    h.st = same && best.st ? best.st : {};   // per-hand gesture memory (pointing, waving)
     h.still = same && bd < 0.012 ? best.still + dtF : 0;
-    // pinch starts when the fingers touch and only ends once they're clearly apart (no flicker)
+    // pinch starts when the fingertips touch (3D) and only ends once they're clearly apart: no flicker
     const wasP = same ? best.pinched : false;
-    h.pinched = h.g !== 'fist' && (wasP ? h.pr < 0.45 : h.pr < 0.25);
+    h.pinched = h.g !== 'fist' && (wasP ? h.pr < PINCH_OFF : h.pr < PINCH_ON);
     const mx = (h.pts[4][0] + h.pts[8][0]) / 2, my = (h.pts[4][1] + h.pts[8][1]) / 2;
-    h.px = same && wasP ? lerp(best.px, mx, 0.4) : mx; h.py = same && wasP ? lerp(best.py, my, 0.4) : my;
+    // One Euro filter: smooth when the pinch is still, responsive when it moves fast
+    if (h.pinched && wasP) { h.fx = oneEuro(best.fx, mx, dtE); h.fy = oneEuro(best.fy, my, dtE); }
+    else { h.fx = { x: mx, dx: 0 }; h.fy = { x: my, dx: 0 }; }
+    h.px = h.fx.x; h.py = h.fy.x; h.seen = now;
   }
-  prevHands = hands.map(h => ({ nx: h.nx, ny: h.ny, still: h.still, pinched: h.pinched, px: h.px, py: h.py }));
+  // a pinched hand that drops out of tracking for a moment stays pinched where it was (up to PINCH_GRACE ms)
+  const ghosts = prevHands.filter(p => p.pinched && !matched.has(p) && now - p.seen < PINCH_GRACE).map(p => ({ ...p, ghost: true, g: 'pinch', ext: 0 }));
+  pinchSrc = hands.concat(ghosts);
+  prevHands = pinchSrc.map(h => ({ nx: h.nx, ny: h.ny, still: h.still, pinched: h.pinched, px: h.px, py: h.py, fx: h.fx, fy: h.fy, seen: h.seen, pr: h.pr, pts: h.pts, st: h.st }));
+  if (pinchSrc.some(h => h.pinched || h.pr < PINCH_ON)) { lastAnyPinch = now; fistArmed = false; }
   // the palm holding the tree, and the other hand that swirls it into being
+  cerGestures(now);
   let holderHand = null, swirlHand = null;
-  if (anchorToHolder) {
+  if (cerOn() && ((cer.stage === 1 && mode === 'build') || (cer.stage === 3 && mode === 'form'))) {
+    swirlHand = pickSwirlHand(cer.stage === 3, now);
+    if (swirlHand) { lastSwirlX = swirlHand.pts[8][0]; lastSwirlY = swirlHand.pts[8][1]; }
+  } else if (anchorToHolder) {
     let bd = 1e9;
     for (const h of hands) { const d = Math.hypot(h.nx - holder.x, (h.ny - holder.y) * innerHeight / innerWidth); if (d < bd) { bd = d; holderHand = h; } }
     if (holderHand && bd > 0.25) holderHand = null;
@@ -740,11 +1230,11 @@ function handleHands(res, now) {
     swirlHand = hands.find(h => h !== holderHand) || null;
   } else if (mode === 'build') swirlHand = primary;
   trackSwirl(swirlHand, now);
-  // explode only when BOTH hands are fists
-  if (hands.length >= 2 && hands[0].g === 'fist' && hands[1].g === 'fist') { if (++bothFist === 4) squeeze(); } else bothFist = 0;
+  updateFists(now);
   updatePinch();
+  updateTwist(now);
   updateDanceFromHands(dtF);
-  if (mode === 'idle' && T - burstAt > 1.8) {
+  if (mode === 'idle' && T - burstAt > 1.8 && !cerOn()) {
     const c = hands.find(h => h.ext >= 4 && h.still > 0.45);
     if (c) startBuild(c.nx, c.ny);
   }
@@ -752,13 +1242,59 @@ function handleHands(res, now) {
   const g = primary ? primary.g : 'none';
   if (g === gCand) gCount++; else { gCand = g; gCount = 1; }
   if (gCount >= NEED[g] && gStable !== g) { gStable = g; onGesture(g, now); }
-  pillText.textContent = LABEL[gStable] + (hands.length > 1 ? '  ·  2 hands' : '');
+  pillText.textContent = (heartNow ? '🫶 Heart' : LABEL[gStable]) + (hands.length > 1 ? '  ·  2 hands' : '');
   pill.classList.toggle('live', !!primary);
 
 }
 const toWorld = (x, y) => [(x - 0.5) * VW, (0.5 - y) * VH];
+const PINCH_ON = 0.3, PINCH_OFF = 0.5, PINCH_GRACE = 200;   // thumb-index gap / hand size; dropout grace (ms)
+let pinchSrc = [];
+const oeA = (fc, dt) => { const r = TAU * fc * dt; return r / (r + 1); };
+function oneEuro(st, x, dt) {
+  if (!st) return { x, dx: 0 };
+  const dx = st.dx + oeA(1, dt) * ((x - st.x) / dt - st.dx);
+  return { x: st.x + oeA(1.5 + 6 * Math.abs(dx), dt) * (x - st.x), dx };
+}
+/* Explode needs a deliberate move: after any pinch, open both hands (or drop them) to re-arm,
+   then hold BOTH fists still for FIST_HOLD ms while a ring charges. Open a hand to cancel. */
+function updateFists(now) {
+  const allOpen = hands.length > 0 && hands.every(h => h.ext >= 3 && !h.pinched);
+  if (allOpen) { if (!openSince) openSince = now; } else openSince = 0;
+  if (hands.length === 0) { if (!goneSince) goneSince = now; } else goneSince = 0;
+  if ((openSince && now - openSince > 250) || (goneSince && now - goneSince > 500)) fistArmed = true;
+  const both = hands.length >= 2 && hands[0].g === 'fist' && hands[1].g === 'fist';
+  const can = fistArmed && now - lastAnyPinch > 800 && (mode === 'form' || mode === 'build');
+  if (both && can) {
+    fistSeen = now; fistHands = [hands[0], hands[1]];
+    if (!fistT0) fistT0 = now;
+    fistP = Math.min(1, (now - fistT0) / FIST_HOLD);
+    if (fistP >= 1) { fistT0 = 0; fistP = 0; fistHands = []; fistArmed = false; squeeze(); }
+  } else if (!can || now - fistSeen > 160) { fistT0 = 0; fistP = 0; fistHands = []; }   // short tracking blips don't reset the hold
+}
+/* Twist one open hand like a knob: the line across your knuckles turns, and the shape turns with it */
+function updateTwist(now) {
+  const open = hands.filter(h => h.g === 'open' && !h.pinched);
+  const ok = mode === 'form' && !dancing && pinchMode === 'none' && open.length === 1;
+  if (!ok || (cerOn() && cer.stage === 6)) { twistPrev = null; if (twisting) { twisting = false; } return; }
+  const h = open[0];
+  if (h.st && h.st.wr && h.st.wr.length) { twistPrev = null; twisting = false; return; }   // a waving hand isn't twisting
+  const a = Math.atan2((h.pts[17][1] - h.pts[5][1]) * innerHeight, (h.pts[17][0] - h.pts[5][0]) * innerWidth);
+  if (!twistPrev || Math.hypot(h.nx - twistPrev.nx, h.ny - twistPrev.ny) > 0.08) { twistPrev = { a, nx: h.nx, ny: h.ny, t: now }; twistVel = 0; return; }
+  let da = a - twistPrev.a; if (da > Math.PI) da -= TAU; else if (da < -Math.PI) da += TAU;
+  const dts = Math.max(0.008, (now - twistPrev.t) / 1000);
+  twistPrev = { a, nx: h.nx, ny: h.ny, t: now };
+  if (Math.abs(da) < 0.006) da = 0;   // ignore tracking jitter on a still hand
+  twistVel = lerp(twistVel, da * TWIST_GAIN / dts, 0.35);
+  if (!twisting && Math.abs(twistVel) > 0.8) { twisting = true; twistQuiet = 0; }
+  if (twisting) {
+    rot += da * TWIST_GAIN; rotVel = clamp(twistVel, -7, 7);
+    twistQuiet = Math.abs(twistVel) < 0.4 ? twistQuiet + dts : 0;
+    if (twistQuiet > 0.25) twisting = false;
+    if (da) emitSparks(toWorld(h.nx, h.ny)[0], toWorld(h.nx, h.ny)[1], 0.3, 1, 0.5);
+  }
+}
 function updatePinch() {
-  const pinchers = mode === 'form' && !dancing ? hands.filter(h => h.pinched).sort((a, b) => a.px - b.px) : [];
+  const pinchers = mode === 'form' && !dancing ? pinchSrc.filter(h => h.pinched).sort((a, b) => a.px - b.px) : [];
   const pm = pinchers.length >= 2 ? 'two' : pinchers.length === 1 ? 'one' : 'none';
   if (pm !== 'none') lastPinchT = T;
   if (pm !== pinchMode) { pinchMode = pm; grab = null; if (pm !== 'none') sfx.grab(); }
@@ -784,7 +1320,7 @@ function updatePinch() {
 function updateDanceFromHands(dtF) {
   if (danceForced) return;
   const up = hands.filter(h => h.ext >= 4 && h.ny < 0.45 && !h.pinched);   // palms in the top half of the screen
-  const want = mode === 'form' && up.length >= 2 && T - lastPinchT > 0.8;
+  const want = mode === 'form' && !cerBusy() && up.length >= 2 && T - lastPinchT > 0.8;
   if (want) {
     danceLost = 0; danceHold += dtF;
     danceLeanT = -((up[0].nx + up[1].nx) / 2 - 0.5) * 0.9;
@@ -794,27 +1330,44 @@ function updateDanceFromHands(dtF) {
     if (dancing) { danceLost += dtF; if (danceLost > 0.5) stopDance(); }
   }
 }
+const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [9, 10], [10, 11], [11, 12], [13, 14], [14, 15], [15, 16],
+  [0, 17], [17, 18], [18, 19], [19, 20], [5, 9], [9, 13], [13, 17]];
+const TIPS = new Set([4, 8, 12, 16, 20]);
+function glowDot(x, y, r, core, glow) {
+  const gr = fxc.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, core); gr.addColorStop(0.3, glow); gr.addColorStop(1, 'rgba(255,210,122,0)');
+  fxc.fillStyle = gr; fxc.beginPath(); fxc.arc(x, y, r, 0, TAU); fxc.fill();
+}
 function drawHands() {
   fxc.clearRect(0, 0, fx.width, fx.height);
-  if (!handDraw || document.body.classList.contains('clean') && handDraw === 2) return;
   const w = fx.width, h = fx.height, dpr = devicePixelRatio;
+  if (fistP > 0) for (const hd of fistHands) {
+    const x = hd.nx * w, y = hd.ny * h, r = 46 * dpr;
+    fxc.lineWidth = 4 * dpr; fxc.strokeStyle = 'rgba(255,255,255,.18)'; fxc.beginPath(); fxc.arc(x, y, r, 0, TAU); fxc.stroke();
+    fxc.strokeStyle = `rgba(190,225,255,${0.55 + fistP * 0.45})`; fxc.beginPath(); fxc.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * fistP); fxc.stroke();
+  }
+  if (!handDraw) return;
+  fxc.lineCap = 'round'; fxc.lineJoin = 'round';
   for (const hd of hands) {
-    if (hd.pinched && mode === 'form') {
-      fxc.strokeStyle = 'rgba(255,214,130,.9)'; fxc.lineWidth = 2.5 * dpr;
-      fxc.beginPath(); fxc.arc(hd.px * w, hd.py * h, 24 * dpr, 0, TAU); fxc.stroke();
-    }
-    if (handDraw === 2) {
-      fxc.strokeStyle = 'rgba(255,255,255,.28)'; fxc.lineWidth = 1.5 * dpr; fxc.beginPath();
-      for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]]) {
-        fxc.moveTo(hd.pts[a][0] * w, hd.pts[a][1] * h); fxc.lineTo(hd.pts[b][0] * w, hd.pts[b][1] * h);
+    const P = hd.pts, X = i => P[i][0] * w, Y = i => P[i][1] * h;
+    if (handDraw === 1) {
+      // every joint and bone, like a motion-capture rig: a soft gold glow under a thin bright line
+      fxc.beginPath(); for (const [a, b] of BONES) { fxc.moveTo(X(a), Y(a)); fxc.lineTo(X(b), Y(b)); }
+      fxc.strokeStyle = 'rgba(255,205,120,.20)'; fxc.lineWidth = 7 * dpr; fxc.stroke();
+      fxc.strokeStyle = 'rgba(255,244,222,.82)'; fxc.lineWidth = 1.6 * dpr; fxc.stroke();
+      for (let i = 0; i < 21; i++) {
+        const tip = TIPS.has(i), x = X(i), y = Y(i);
+        glowDot(x, y, (tip ? 15 : 9) * dpr, tip ? 'rgba(255,252,240,1)' : 'rgba(255,246,228,.95)', tip ? 'rgba(255,214,130,.6)' : 'rgba(255,214,130,.35)');
+        fxc.fillStyle = '#fffaf0'; fxc.beginPath(); fxc.arc(x, y, (tip ? 2.6 : 1.8) * dpr, 0, TAU); fxc.fill();
       }
-      fxc.stroke();
+    } else {
+      for (const t of TIPS) glowDot(X(t), Y(t), 14 * dpr, 'rgba(255,248,225,.95)', 'rgba(255,210,122,.55)');
     }
-    for (const t of [4, 8, 12, 16, 20]) {
-      const x = hd.pts[t][0] * w, y = hd.pts[t][1] * h, r = 14 * dpr;
-      const gr = fxc.createRadialGradient(x, y, 0, x, y, r);
-      gr.addColorStop(0, 'rgba(255,248,225,.95)'); gr.addColorStop(0.25, 'rgba(255,210,122,.55)'); gr.addColorStop(1, 'rgba(255,210,122,0)');
-      fxc.fillStyle = gr; fxc.beginPath(); fxc.arc(x, y, r, 0, TAU); fxc.fill();
+    if (hd.pinched) {
+      // pinch: thumb and index tips flare, with a ring where you're holding
+      for (const t of [4, 8]) glowDot(X(t), Y(t), 26 * dpr, 'rgba(255,255,250,1)', 'rgba(255,200,90,.75)');
+      fxc.strokeStyle = mode === 'form' ? 'rgba(255,214,130,.95)' : 'rgba(255,214,130,.5)'; fxc.lineWidth = 2.5 * dpr;
+      fxc.beginPath(); fxc.arc(hd.px * w, hd.py * h, 24 * dpr, 0, TAU); fxc.stroke();
     }
   }
 }
@@ -848,6 +1401,101 @@ async function startCamera() {
     return false;
   }
 }
+
+/* ---------------------------------------------------------------- blow (opt-in microphone) */
+/* A blow is loud, noisy (flat spectrum, no pitch) and mostly low-frequency. Speech and music have a pitch,
+   so they fail the flatness and periodicity tests; "shh" sounds are high-frequency, so they fail the low-band test.
+   A laptop has one mic, which can't hear direction, so you aim by turning your head (face detection). */
+const BLOW_FLAT = 0.35, BLOW_PER = 0.28, WIND_F = 6 * 5.6;
+let mic = null, faceDet = null, faceTick = 0, faceLoading = false;
+const blowBtn = document.getElementById('blowBtn'), blowLvl = document.getElementById('blowLvl'), blowArrow = document.getElementById('blowArrow');
+async function toggleBlow() {
+  if (mic) {
+    mic.stream.getTracks().forEach(t => t.stop()); try { mic.src.disconnect(); } catch (e) {}
+    mic = null; blowBtn.classList.remove('on'); showToast('Blow off'); return;
+  }
+  if (!AC) initAudio(); if (!AC) return showToast('No audio on this browser');
+  AC.resume();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const src = AC.createMediaStreamSource(stream), an = AC.createAnalyser(), sink = AC.createGain();
+    an.fftSize = 2048; an.smoothingTimeConstant = 0.5; sink.gain.value = 0;
+    src.connect(an); an.connect(sink); sink.connect(AC.destination);   // silent sink keeps the analyser running
+    mic = { stream, src, an, td: new Float32Array(an.fftSize), fd: new Float32Array(an.frequencyBinCount), floor: 0.004, run: 0, last: null };
+    blowBtn.classList.add('on'); showToast('🌬️ Blow at the screen · turn your head to aim');
+    loadFace();
+  } catch (e) { console.warn(e); showToast('Microphone blocked'); }
+}
+async function loadFace() {
+  if (faceDet || faceLoading || !hasCam) return;
+  faceLoading = true;
+  try {
+    const { FilesetResolver, FaceDetector } = await import(`${VISION}/vision_bundle.mjs`);
+    const fileset = await FilesetResolver.forVisionTasks(`${VISION}/wasm`);
+    const fo = d => ({ baseOptions: { modelAssetPath: FACE_MODEL, delegate: d }, runningMode: 'VIDEO', minDetectionConfidence: 0.5 });
+    try { faceDet = await FaceDetector.createFromOptions(fileset, fo('GPU')); } catch (e) { faceDet = await FaceDetector.createFromOptions(fileset, fo('CPU')); }
+  } catch (e) { console.warn('Face detection unavailable, blowing straight ahead', e); }
+  faceLoading = false;
+}
+function micFeatures() {
+  const { an, td, fd } = mic;
+  an.getFloatTimeDomainData(td); an.getFloatFrequencyData(fd);
+  let s = 0; for (let k = 0; k < td.length; k++) s += td[k] * td[k];
+  const rms = Math.sqrt(s / td.length), hz = AC.sampleRate / an.fftSize, P = k => Math.pow(10, fd[k] / 10) + 1e-14;
+  // flatness per octave band (so a sloped, wind-like spectrum still reads as flat), weighted by each band's energy
+  // so quiet, empty bands can't make a voice look like noise
+  let flat = 0, wsum = 0;
+  for (let lo = 150; lo < 2400; lo *= 2) {
+    const a = Math.round(lo / hz), b = Math.round(lo * 2 / hz); let lg = 0, ar = 0;
+    for (let k = a; k < b; k++) { const p = P(k); lg += Math.log(p); ar += p; }
+    flat += Math.exp(lg / (b - a)) / (ar / (b - a)) * ar; wsum += ar;
+  }
+  const nb = wsum;
+  let low = 0, all = 0; const k1 = Math.round(1000 / hz), k8 = Math.round(8000 / hz);
+  for (let k = 1; k < k8; k++) { const p = P(k); all += p; if (k < k1) low += p; }
+  // periodicity: a voice or an instrument repeats at its pitch (strong autocorrelation); breath noise doesn't
+  let per = 0;
+  if (rms > 0.003) {
+    // pre-emphasis first, so deep breath rumble (which looks "smooth", i.e. self-similar) doesn't pass for a pitch
+    const pe = mic.pe || (mic.pe = new Float32Array(td.length));
+    pe[0] = 0; for (let n = 1; n < td.length; n++) pe[n] = td[n] - 0.97 * td[n - 1];
+    const sr = AC.sampleRate, l0 = Math.round(sr / 480), l1 = Math.min(Math.round(sr / 65), td.length >> 1), N = td.length - l1;
+    for (let l = l0; l <= l1; l += 2) {
+      let xy = 0, xx = 0, yy = 0;
+      for (let n = 0; n < N; n += 2) { const a = pe[n], b = pe[n + l]; xy += a * b; xx += a * a; yy += b * b; }
+      const r = xy / Math.sqrt(xx * yy + 1e-12); if (r > per) per = r;
+    }
+  }
+  return { rms, flat: flat / nb, low: low / all, per };
+}
+function updateFace(res) {
+  const det = res && res.detections && res.detections[0];
+  if (!det || !det.keypoints || det.keypoints.length < 3) return;
+  const [r, l, nose] = det.keypoints, ed = Math.abs(r.x - l.x);
+  if (ed < 0.01) return;
+  const yawRaw = (nose.x - (r.x + l.x) / 2) / ed;
+  faceYaw = lerp(faceYaw, -yawRaw, 0.4); faceSeen = T;   // minus: the picture is mirrored, so your left is screen-left
+}
+function updateBlow(dt) {
+  let target = 0;
+  if (mic) {
+    const f = micFeatures(); mic.last = f;
+    const thr = Math.max(0.01, mic.floor * 3.5);
+    const blowy = f.rms > thr && f.flat > BLOW_FLAT && f.per < BLOW_PER && f.low > 0.45;
+    mic.run = blowy ? mic.run + dt : 0;
+    if (!blowy) mic.floor = f.rms < mic.floor ? lerp(mic.floor, f.rms, 0.2) : lerp(mic.floor, f.rms, 0.004);   // adaptive noise floor
+    if (blowy && mic.run > 0.15) target = clamp(0.35 + (f.rms / thr - 1) * 0.2, 0.35, 1);
+  }
+  if (faceOverride != null) { faceYaw = faceOverride; faceSeen = T; }
+  const aim = T - faceSeen < 1 ? clamp(faceYaw * 2.2, -1, 1) : 0;   // no face: blow straight away from you
+  windX = lerp(windX, aim, 1 - Math.exp(-dt * 6));
+  windAmt = lerp(windAmt, target, 1 - Math.exp(-dt * (target > windAmt ? 10 : 2.5)));
+  if (mic) {
+    blowLvl.style.width = `${Math.round(Math.min(1, windAmt) * 100)}%`;
+    blowArrow.style.transform = `rotate(${Math.round(windX * 70)}deg)`;
+  }
+}
+blowBtn.onclick = toggleBlow;
 
 /* ---------------------------------------------------------------- sound */
 let AC = null, master = null, muted = false;
@@ -884,6 +1532,13 @@ const sfx = {
   rise(p) { if (!ok()) return; const s = [784, 880, 1046, 1175, 1318, 1568, 1760, 2093, 2349, 2637]; bell(s[clamp(Math.floor(p * 8 + R() * 2), 0, 9)], AC.currentTime, 0.6, 0.035); },
   base() { if (!ok()) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(90, t + 0.25); o.frequency.exponentialRampToValueAtTime(45, t + 0.5); g.gain.setValueAtTime(0.0001, t); g.gain.setValueAtTime(0.35, t + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.65); noise(t, 0.35, 0.05, 6000, 800, 'bandpass'); bell(523, t + 0.25, 1.2, 0.06); bell(784, t + 0.3, 1.2, 0.05); },
   launch() { if (!ok()) return; const t = AC.currentTime; noise(t, 0.7, 0.12, 400, 7000, 'bandpass'); [1568, 2093, 2637, 3136].forEach((f, i) => bell(f, t + i * 0.06, 0.8, 0.05)); },
+  shoot() { if (!ok()) return; const t = AC.currentTime; noise(t, 0.55, 0.05, 1500, 6000, 'bandpass'); bell(2637 * (1 + R() * 0.2), t + 0.05, 0.6, 0.03); },
+  land() { if (!ok()) return; const t = AC.currentTime; bell(1568, t, 0.9, 0.05); bell(2093, t + 0.03, 0.9, 0.04); },
+  snap() { if (!ok()) return; const t = AC.currentTime; noise(t, 0.05, 0.4, 3000, 2500, 'bandpass'); },
+  jingle() { if (!ok()) return; const t = AC.currentTime; for (let k = 0; k < 5; k++) bell(rr(2500, 4400), t + k * 0.014 + R() * 0.02, 0.22, 0.022); noise(t, 0.14, 0.04, 8000, 10000, 'highpass'); },
+  pop() { if (!ok()) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(380, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.08); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.16); bell(rr(1300, 2100), t + 0.05, 0.5, 0.04); },
+  snow() { if (!ok()) return; const t = AC.currentTime; noise(t, 2.2, 0.05, 9000, 3000, 'highpass'); [2637, 3136, 3520, 4186].forEach((f, i) => bell(f, t + 0.1 + i * 0.12, 1.2, 0.025)); },
+  phrase() { if (!ok()) return; let t = AC.currentTime + 0.05; const spb = 60 / 150; for (const [m, d] of JB.slice(0, 11)) { bell(midi(m + 12), t, Math.max(0.4, d * spb * 1.6), 0.07); t += d * spb; } },
   finale() { if (!ok()) return; const t = AC.currentTime; [523, 659, 784, 1046, 1318, 1568, 2093, 2637].forEach((f, i) => bell(f, t + i * 0.035, 2.4, 0.08)); noise(t, 1.8, 0.06, 9000, 4000, 'highpass'); },
 };
 
@@ -923,6 +1578,17 @@ let hasCam = true, started = false, toastTimer = 0;
 function showToast(txt) { toast.textContent = txt; toast.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('on'), 1900); }
 function updateHint() {
   if (!started) return;
+  renderSteps();
+  if (cerOn() && cer.stage < 7 && mode !== 'squeeze') {
+    const St = CER_STEPS[cer.stage], live = hasCam && tracker;
+    clearTimeout(tipsTimer); tips.style.opacity = 0;
+    if (cer.stage === 0) {
+      hint.innerHTML = `✨ Sprinkle some stars<span class="sub">${live ? 'rub your fingertips together, like sprinkling salt' : 'press <kbd>Space</kbd> to sprinkle'}</span>`;
+      hint.style.opacity = mode === 'idle' && cer.floorRip < 0 ? 1 : 0; stageText = '';
+    } else { hint.style.opacity = 0; stageText = `${St.icon}  ${St.line}${live ? '' : ' (or press Space)'}`; }
+    stageMsg.textContent = stageText; stage.style.opacity = stageText ? 1 : 0;
+    return;
+  }
   const idle = mode === 'idle';
   const sh = shapes[cur];
   const live = hasCam && tracker;
@@ -939,7 +1605,12 @@ function updateHint() {
 }
 const stage = document.getElementById('stage'), stageMsg = document.getElementById('stageMsg'), stageFill = document.getElementById('stageFill');
 let stageText = '';
-function updateStage() { if (stageText) stageFill.style.width = `${Math.round((starState === 'held' ? starP : buildP) * 100)}%`; }
+function updateStage() {
+  if (!stageText) return;
+  const c = cerOn() && cer.stage < 7, p = c ? cerProgress() : starState === 'held' ? starP : buildP;
+  stageFill.style.width = `${Math.round(p * 100)}%`;
+  stageTrack.style.display = c && cer.stage === 2 ? 'none' : '';
+}
 function renderBar() {
   bar.innerHTML = '';
   shapes.forEach((s, i) => {
@@ -955,24 +1626,24 @@ addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey) return;
   const k = e.key.toLowerCase();
   if (k === ' ') { e.preventDefault(); toggle(); }
-  else if (k === 'b') { if (mode === 'idle') startBuild(null); }
+  else if (k === 'b') { if (mode === 'idle') { if (cerOn()) cerStartSwirl(); else startBuild(null); } }
   else if (k === 'arrowright') next(1);
   else if (k === 'arrowleft') next(-1);
   else if (/^[1-7]$/.test(k)) pick(+k - 1);
   else if (k === 'c') document.body.classList.toggle('clean');
   else if (k === 'd') { if (dancing) stopDance(); else if (mode === 'form') { danceForced = true; startDance(); } }
-  else if (k === 'h') { handDraw = (handDraw + 1) % 3; showToast(['Hand dots off', 'Fingertip glow', 'Full hand skeleton'][handDraw]); }
+  else if (k === 'h') { handDraw = (handDraw + 1) % 3; showToast(['Hand tracking hidden', 'Full hand skeleton', 'Fingertips only'][handDraw]); }
   else if (k === 's') { snowOn = !snowOn; showToast(snowOn ? '❄️ Snow on' : 'Snow off'); }
   else if (k === 'm') { muted = !muted; showToast(muted ? '🔇 Muted' : '🔊 Sound on'); }
   else if (k === 'v') { brightIdx = (brightIdx + 1) % BRIGHT.length; bgMat.uniforms.uBright.value = BRIGHT[brightIdx]; showToast(['Camera dimmed', 'Camera bright', 'Camera dark', 'Camera off'][brightIdx]); }
-  else if (k === 'r') { userScale = 1; userRot = 0; place.set(0, 0, 0); showToast('Back to the middle'); }
+  else if (k === 'r') { const c = cerOn(); userScale = c ? CER_SCALE : 1; userRot = 0; place.set(0, c ? CER_Y * VH : 0, 0); showToast('Back to the middle'); }
   else if (k === '?' || k === '/') document.getElementById('help').classList.toggle('hide');
 });
 glCanvas.addEventListener('dblclick', toggle);
 
 /* ---------------------------------------------------------------- boot */
 shapes = [genTree(), genSnowman(), genSnowflake(), genHeart(), genSaturn(), genGalaxy(), genText()];
-resize(); initParticles(); renderBar();
+resize(); initParticles(); renderBar(); cerReset(true);
 addEventListener('resize', resize);
 video.addEventListener('resize', updateCover);
 
@@ -991,6 +1662,9 @@ function frame(now) {
     lastVT = video.currentTime;
     try { const res = tracker.detectForVideo(video, now); window.__lastLandmarks = res.landmarks; if (!window.__testHands) handleHands(res, now); } catch (e) { console.warn(e); }
   }
+  if (mic && faceDet && video.readyState >= 2 && ++faceTick % 4 === 0) {
+    try { updateFace(faceDet.detectForVideo(video, now)); } catch (e) { console.warn(e); }
+  }
   update(dt);
   renderer.render(scene, camera);
   drawHands(); updateStage();
@@ -999,7 +1673,13 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 window.__handleHands = handleHands; window.__dbg = { M, shapes, get center() { return center; }, get basePos() { return basePos; } };
-window.magic = { get place() { return [place.x, place.y]; }, get userScale() { return userScale; }, get userRot() { return userRot; }, get dancing() { return dancing; }, get pinchMode() { return pinchMode; }, build: (x, y) => startBuild(x ?? null, y), autoBuild: () => { autoBuild = true; }, get buildP() { return buildP; }, get starState() { return starState; }, form, burst: () => { if (mode === 'form') squeeze(); }, next, get mode() { return mode; }, get shape() { return shapes[cur].name; }, get tracker() { return !!tracker; } };
+window.magic = { get place() { return [place.x, place.y]; }, get userScale() { return userScale; }, get userRot() { return userRot; }, get dancing() { return dancing; }, get pinchMode() { return pinchMode; }, build: (x, y) => { if (cerOn()) cerStartSwirl(); else startBuild(x ?? null, y); }, autoBuild: () => { autoBuild = true; cer.fast = true; }, get buildP() { return buildP; }, get starState() { return starState; }, form, burst: () => { if (mode === 'form') squeeze(); }, next, get mode() { return mode; }, get shape() { return shapes[cur].name; }, get tracker() { return !!tracker; },
+  get rot() { return rot; }, get rotVel() { return rotVel; }, get twisting() { return twisting; }, get fistP() { return fistP; }, get fistArmed() { return fistArmed; },
+  get wind() { return { amt: windAmt, x: windX, mic: mic && mic.last, floor: mic && mic.floor, face: faceDet ? 'loaded' : faceLoading ? 'loading' : 'off' }; },
+  setFaceYaw: v => { faceOverride = v; }, blow: toggleBlow, step: () => toggle(),
+  get cer() { return { stage: cer.stage, floor: +cer.floorRip.toFixed(2), garl: +cer.garl.toFixed(2), gifts: cer.giftPopped, deer: cer.landT >= 0 ? 'landed' : cer.deerT0 >= 0 ? 'flying' : 'none', snowing: T - cer.snowT < 5, buildP: +buildP.toFixed(2), starState, stars: heads.filter(h => h.on).length + cer.starQ }; },
+  get gest() { return { heart: heartNow, heartP, palmsP, waveP, bunch: bunchT0 > 0, snapN, lastSnapT, lastFlickT, lastWaveT, g: hands.map(h => h.g) }; },
+  get hands() { return pinchSrc.map(h => ({ pinched: h.pinched, ghost: !!h.ghost, pr: +h.pr.toFixed(3), px: +h.px.toFixed(4), py: +h.py.toFixed(4), g: h.g })); } };
 </script>
 </body>
 </html>

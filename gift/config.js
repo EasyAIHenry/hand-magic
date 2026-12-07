@@ -7,7 +7,9 @@ window.GIFT_CONFIG = {
   endpoint: '',                         // Google Apps Script web-app URL (see backend/Code.gs). Empty = demo mode: nothing is sent
   boxColor: [0.78, 0.05, 0.13],         // gift box (RGB 0-1)
   ribbonColor: [1.0, 0.8, 0.42],        // ribbon + bow
-  maxGifts: 0,                          // gifts per visitor per day, 0 = unlimited
+  roundSeconds: 30,                     // length of each round (a link can override it with ?round=20)
+  boostFull: 10,                        // gifts in one round for maximum boost
+  playsPerDay: 0,                       // rounds per visitor per day on this device, 0 = unlimited
   collectGoal: 5,
   grandPrize: 'a limited-edition holiday trunk',
   validUntil: '31 Dec 2026',
@@ -16,19 +18,20 @@ window.GIFT_CONFIG = {
     'Online: enter the code in the promo box at checkout on {site}.',
     'One use per code. Valid until {validUntil}.',
   ],
+  // odds: % chance with no boost. boost: how much more (or less) likely it gets at full boost (2 = three times the weight).
   // code: the word inside every voucher code, e.g. NOEL-CROWN-7KQ2X (it tells staff what the code is for)
   prizes: [
-    { id: 'cane',    code: 'CANE',  name: 'Candy Cane',       icon: '🍬', tier: 'Common',    odds: 40,  redeemFor: 'Signature gift wrapping',
+    { id: 'cane',    code: 'CANE',  name: 'Candy Cane',       icon: '🍬', tier: 'Common',    odds: 40, boost: -0.7,  redeemFor: 'Signature gift wrapping',
       reward: 'Complimentary signature gift wrapping on your next purchase.' },
-    { id: 'globe',   code: 'GLOBE', name: 'Snow Globe',       icon: '🔮', tier: 'Uncommon',  odds: 30,  redeemFor: 'Deluxe sample set',
+    { id: 'globe',   code: 'GLOBE', name: 'Snow Globe',       icon: '🔮', tier: 'Uncommon',  odds: 30, boost: -0.2,  redeemFor: 'Deluxe sample set',
       reward: 'A deluxe sample set with your next purchase.' },
-    { id: 'bell',    code: 'BELL',  name: 'Golden Bell',      icon: '🔔', tier: 'Rare',      odds: 18,  redeemFor: 'Personal engraving',
+    { id: 'bell',    code: 'BELL',  name: 'Golden Bell',      icon: '🔔', tier: 'Rare',      odds: 18, boost: 0.8,  redeemFor: 'Personal engraving',
       reward: 'Complimentary personal engraving or monogramming on any piece.' },
-    { id: 'star',    code: 'STAR',  name: 'Crystal Star',     icon: '🌟', tier: 'Epic',      odds: 9,   redeemFor: 'Private styling appointment',
+    { id: 'star',    code: 'STAR',  name: 'Crystal Star',     icon: '🌟', tier: 'Epic',      odds: 9, boost: 2.0,   redeemFor: 'Private styling appointment',
       reward: 'A 45-minute private styling appointment, with champagne.' },
-    { id: 'crown',   code: 'CROWN', name: 'Royal Crown',      icon: '👑', tier: 'Legendary', odds: 2.5, redeemFor: 'Early access + welcome gift',
+    { id: 'crown',   code: 'CROWN', name: 'Royal Crown',      icon: '👑', tier: 'Legendary', odds: 2.5, boost: 3.5, redeemFor: 'Early access + welcome gift',
       reward: 'Early access to the new collection, plus a gift on arrival.' },
-    { id: 'diamond', code: 'GEM',   name: 'Midnight Diamond', icon: '💎', tier: 'Secret',    odds: 0.5, redeemFor: 'Private soirée invitation (+1)',
+    { id: 'diamond', code: 'GEM',   name: 'Midnight Diamond', icon: '💎', tier: 'Secret',    odds: 0.5, boost: 4.0, redeemFor: 'Private soirée invitation (+1)',
       reward: "An invitation for two to the Maison's private Christmas soirée.", secret: true },
   ],
 };

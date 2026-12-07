@@ -4,7 +4,7 @@
 #
 # Needs:
 #   - an ElevenLabs API key with Text to Speech AND Sound Effects permission
-#     (read from ~/.config/elevenlabs-henry/.env as ELEVENLABS_API_KEY, or from the environment)
+#     (set ELEVENLABS_API_KEY in your environment, or put it in ~/.config/elevenlabs/.env)
 #   - SANTA_VOICE_ID: a Santa voice that is in your ElevenLabs "My Voices"
 #     (e.g. add "Mr. Claus - The Classic Jolly Santa" from the Voice Library, then copy its ID)
 #
@@ -13,7 +13,7 @@
 #         ./make-audio.sh sfx                          (sound effects only)
 set -e
 cd "$(dirname "$0")"
-[[ -z "$ELEVENLABS_API_KEY" && -r "$HOME/.config/elevenlabs-henry/.env" ]] && { set -a; source "$HOME/.config/elevenlabs-henry/.env"; set +a; }
+[[ -z "$ELEVENLABS_API_KEY" && -r "$HOME/.config/elevenlabs/.env" ]] && { set -a; source "$HOME/.config/elevenlabs/.env"; set +a; }
 [[ -z "$ELEVENLABS_API_KEY" ]] && { echo "No ELEVENLABS_API_KEY found."; exit 1; }
 WHAT="${1:-all}"
 API=https://api.elevenlabs.io/v1

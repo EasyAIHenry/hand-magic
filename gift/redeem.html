@@ -52,7 +52,7 @@
     <div class="row"><input id="codeIn" placeholder="NOEL-CROWN-7KQ2X" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Voucher code"><button id="checkBtn">Check</button></div>
     <div id="result"></div>
   </div>
-  <p class="fine">Mock demo for a fictional brand. Codes are checked in this browser and "redeemed" is only remembered on this device. A live campaign checks and marks codes on the brand's own system. <a href="./">Play Gift Magic</a></p>
+  <p class="fine">Mock demo for a fictional brand. <span id="modeNote"></span> <a href="./">Play Gift Magic</a></p>
 </main>
 <script src="config.js"></script>
 <script>
@@ -66,15 +66,29 @@ const fmt = iso => new Date(iso).toLocaleString(undefined, { day: 'numeric', mon
 const how = () => CFG.howToRedeem.map(h => `<li>${esc(h.replace('{site}', CFG.site).replace('{validUntil}', CFG.validUntil))}</li>`).join('');
 $('brand').textContent = CFG.brand;
 
+const LIVE = !!CFG.endpoint;   // with a backend, codes are checked and marked on the server, so any device sees the same status
+async function lookup(code) {
+  const r = CODES.read(code);
+  if (!LIVE || !r.ok) return { ...r, usedAt: r.ok ? used()[r.code] : '' };
+  try {
+    const res = await (await fetch(`${CFG.endpoint}?action=check&code=${encodeURIComponent(r.code)}`)).json();
+    return { ...r, ok: !!res.valid, usedAt: res.redeemedAt || '', live: true };
+  } catch (e) { return { ...r, error: 'offline' }; }
+}
+async function markRedeemed(r) {
+  if (!LIVE) { markUsed(r.code); return true; }
+  try { const res = await (await fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ type: 'redeem', code: r.code }) })).json(); return res.ok || res.error === 'already'; }
+  catch (e) { return false; }
+}
 function statusPill(r) {
+  if (r.error === 'offline') return `<span class="status used">● Could not reach the voucher system. Try again.</span>`;
   if (!r.ok) return `<span class="status bad">✕ Not a valid ${esc(CFG.brand)} code</span>`;
-  const u = used()[r.code];
-  return u ? `<span class="status used">● Already redeemed ${esc(fmt(u))}</span>` : `<span class="status ok">✓ Valid · not yet redeemed</span>`;
+  return r.usedAt ? `<span class="status used">● Already redeemed ${esc(fmt(r.usedAt))}</span>` : `<span class="status ok">✓ Valid · not yet redeemed</span>`;
 }
 function voucher(r) {
   const p = r.prize, t = TIERS[p.tier];
   return `<div class="card ticket" style="--tc:${t.css}">
-    <div class="tier" style="color:${t.css}">${p.secret ? 'Secret exclusive' : esc(p.tier)} · ${p.odds}% chance</div>
+    <div class="tier" style="color:${t.css}">${p.secret ? 'Secret exclusive' : esc(p.tier)}</div>
     <div class="icon">${p.icon}</div>
     <div class="name serif">${esc(p.name)}</div>
     <div class="for"><span>Redeem for</span><b>${esc(p.redeemFor)}</b></div>
@@ -84,25 +98,26 @@ function voucher(r) {
   </div>
   <div class="card"><h2>How to redeem</h2><ul>${how()}</ul></div>`;
 }
-function check(code, fromStaff) {
-  const r = CODES.read(code);
-  if (!fromStaff) return r;
-  if (!r.ok) { $('result').innerHTML = statusPill(r); return r; }
+async function check(code) {
+  $('result').innerHTML = '<span class="status">Checking…</span>';
+  const r = await lookup(code);
+  if (!r.ok || r.error) { $('result').innerHTML = statusPill(r); return r; }
   $('result').innerHTML = `<div style="font-size:15px;line-height:1.45"><b>${r.prize.icon} ${esc(r.prize.redeemFor)}</b><br><span style="color:var(--dim)">${esc(r.prize.name)} · ${esc(r.prize.tier)}</span></div>
-    ${statusPill(r)}${used()[r.code] ? '' : '<button class="ghost" id="useBtn">Mark as redeemed</button>'}`;
+    ${statusPill(r)}${r.usedAt ? '' : '<button class="ghost" id="useBtn">Mark as redeemed</button>'}`;
   const b = $('useBtn');
-  if (b) b.onclick = () => { markUsed(r.code); check(r.code, true); render(); };
+  if (b) b.onclick = async () => { b.disabled = true; b.textContent = 'Saving…'; if (await markRedeemed(r)) { await check(r.code); render(); } else { b.disabled = false; b.textContent = 'Could not save. Try again'; } };
   return r;
 }
-function render() {
+async function render() {
   const code = new URLSearchParams(location.search).get('code');
   if (!code) { $('title').textContent = 'Redeem a gift'; $('voucher').innerHTML = ''; return; }
-  const r = CODES.read(code);
-  $('voucher').innerHTML = r.ok ? voucher(r) : `<div class="card" style="text-align:center">${statusPill(r)}<p class="reward" style="margin-top:12px">Check the code and try again.</p></div>`;
+  const r = await lookup(code);
+  $('voucher').innerHTML = r.ok && !r.error ? voucher(r) : `<div class="card" style="text-align:center">${statusPill(r)}<p class="reward" style="margin-top:12px">Check the code and try again.</p></div>`;
   if (!$('codeIn').value) $('codeIn').value = r.code;
 }
-$('checkBtn').onclick = () => check($('codeIn').value, true);
-$('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') check($('codeIn').value, true); });
+$('checkBtn').onclick = () => check($('codeIn').value);
+$('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') check($('codeIn').value); });
+$('modeNote').textContent = LIVE ? 'Codes are checked and marked on the live voucher system.' : 'Demo mode: codes are checked in this browser and "redeemed" is only remembered on this device.';
 render();
 </script>
 </body>
