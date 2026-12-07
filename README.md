@@ -1,6 +1,6 @@
 # Hand Magic
 
-Hold up one open palm and the base of a glowing particle Christmas tree drops onto it. Swirl your other hand in circles and the tree pours out of your fingertips and grows on your palm, with sparkles. When it's full, a star appears in your swirling hand; one more swirl sends it to the top. Make a fist with the palm hand and it all explodes into snow.
+Hold up one open palm and the base of a glowing particle Christmas tree drops onto it. With your free hand, draw circles in the air with your index finger and the tree pours out of your fingertip and grows on your palm, with sparkles. When it's full, a star appears in your swirling hand; one more swirl sends it to the top. Make a fist with the palm hand and it all explodes into snow.
 One HTML file, runs in Chrome or Edge on Mac or Windows. Hand tracking (Google MediaPipe) runs on the computer; no video is uploaded.
 
 ## Run it
@@ -13,8 +13,9 @@ One HTML file, runs in Chrome or Edge on Mac or Windows. Hand tracking (Google M
 | Gesture | What happens |
 |---|---|
 | ✋ Hold one palm still (½ second) | the base lands on your palm |
-| 🌀 Swirl the other hand in circles | the tree grows (about 2–3 circles) |
-| 🌀 One more swirl | the star flies from your hand to the top |
+| ☝️ Circle the index finger of your free hand (either hand) | the tree grows (about 2–3 circles) |
+| | keep the swirling hand about as close to the camera as the palm |
+| ☝️ One more circle | the star flies from your hand to the top |
 | 👋 Wave (side to side) | instant version: the shape just appears |
 | ✊ Fist | squeeze, then explode into snow |
 | ✌️ Peace sign | next shape |

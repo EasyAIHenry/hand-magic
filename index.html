@@ -95,7 +95,7 @@
 <div id="help" class="ui">
   <h3>GESTURES</h3>
   <div class="row"><span>✋ Hold palm still</span><span>base lands on it</span></div>
-  <div class="row"><span>🌀 Swirl other hand</span><span>grow it · place star</span></div>
+  <div class="row"><span>☝️ Swirl free finger</span><span>grow it · place star</span></div>
   <div class="row"><span>👋 Wave</span><span>instant appear</span></div>
   <div class="row"><span>✊ Fist</span><span>squeeze &amp; explode</span></div>
   <div class="row"><span>✌️ Peace sign</span><span>next shape</span></div>
@@ -804,7 +804,7 @@ async function startTracking() {
   try {
     const { FilesetResolver, HandLandmarker } = await import(`${VISION}/vision_bundle.mjs`);
     const fileset = await FilesetResolver.forVisionTasks(`${VISION}/wasm`);
-    const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.35, minHandPresenceConfidence: 0.35, minTrackingConfidence: 0.4 });
     try { tracker = await HandLandmarker.createFromOptions(fileset, opts('GPU')); }
     catch (e) { console.warn('GPU delegate failed, using CPU', e); tracker = await HandLandmarker.createFromOptions(fileset, opts('CPU')); }
     pillText.textContent = LABEL.none;
@@ -877,12 +877,12 @@ function updateHint() {
   const sh = shapes[cur];
   const live = hasCam && tracker;
   const verb = live ? '✋ Hold up your palm' : 'Press <kbd>B</kbd> to build · <kbd>Space</kbd> for instant';
-  const sub = live ? `then swirl your other hand to grow the ${sh.name.toLowerCase()} · or <span class="wave">👋</span> wave for instant magic` : `${sh.icon} ${sh.name} is ready`;
+  const sub = live ? `then swirl a finger on your other hand to grow the ${sh.name.toLowerCase()} · or <span class="wave">👋</span> wave for instant magic` : `${sh.icon} ${sh.name} is ready`;
   hint.innerHTML = `${verb}<span class="sub">${sub}</span>`;
   hint.style.opacity = idle ? 1 : 0;
   tips.style.opacity = mode === 'form' ? 1 : 0;
-  stageText = mode !== 'build' ? '' : starState === 'none' ? (live ? '🌀 Swirl your other hand to grow it' : '🌀 Press Space to grow it')
-    : starState === 'held' ? (live ? '⭐ One more swirl to place the star' : '⭐ Press Space to place the star') : '';
+  stageText = mode !== 'build' ? '' : starState === 'none' ? (live ? '☝️ Swirl a finger on your other hand to grow it' : '🌀 Press Space to grow it')
+    : starState === 'held' ? (live ? '⭐ One more finger swirl to place the star' : '⭐ Press Space to place the star') : '';
   stageMsg.textContent = stageText;
   stage.style.opacity = stageText ? 1 : 0;
 }
