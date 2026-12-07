@@ -4,7 +4,8 @@ Hold up one open palm and the base of a glowing particle Christmas tree drops on
 One HTML file, runs in Chrome or Edge on Mac or Windows. Hand tracking (Google MediaPipe) runs on the computer; no video is uploaded.
 
 ## Run it
-- **Mac:** double-click `Start Hand Magic (Mac).command` (first time: right-click → Open).
+- **Mac:** double-click `Start Hand Magic (Mac).command` (first time: right-click → Open). It starts a tiny local server and opens http://localhost:8765 — keep that Terminal window open while you play.
+- **Manual (any Mac):** `cd ~/Code/hand-magic && python3 -m http.server 8000`, then open http://localhost:8000.
 - **Windows:** double-click `Start Hand Magic (Windows).bat`.
 - Or drag `index.html` into Chrome. Click **Start camera** and allow the camera.
 - Needs internet the first time it loads (it pulls three.js and the hand model from a CDN).
