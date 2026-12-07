@@ -81,7 +81,7 @@
 <div id="start">
   <div class="card">
     <h1>Hand Magic</h1>
-    <p>Hold up your palm, swirl your other hand, and a glowing Christmas tree grows on it.<br>One last swirl puts the star on top. Make a fist to blow it into snow.</p>
+    <p>Hold up your palm, circle a finger on your other hand, and a glowing Christmas tree grows.<br>One last swirl puts the star on top. Make two fists to blow it into snow.</p>
     <button id="go">✨ Start camera</button>
     <small>Hand tracking runs on this computer. No video leaves it.</small>
   </div>
@@ -90,24 +90,23 @@
 <div id="hint" class="ui" style="opacity:0"></div>
 <div id="toast"></div>
 <div id="pill" class="ui"><span class="dot"></span><span id="pillText">Starting…</span></div>
-<div id="tips" class="ui" style="opacity:0">✊ fist = explode · ✌️ = next shape · 🤏 pinch = sparkles · 🌀 swirl = sparkles · move hand = spin</div>
+<div id="tips" class="ui" style="opacity:0">🤏 pinch &amp; drag = move · 🤏🤏 pinch both = size &amp; turn · 🙌 both hands up = dance · ✊✊ both fists = explode · ✌️ = next</div>
 <div id="stage" class="ui" style="opacity:0"><div id="stageMsg"></div><div class="track"><div id="stageFill"></div></div></div>
 <div id="help" class="ui">
   <h3>GESTURES</h3>
-  <div class="row"><span>✋ Hold palm still</span><span>base lands on it</span></div>
-  <div class="row"><span>☝️ Swirl free finger</span><span>grow it · place star</span></div>
-  <div class="row"><span>👋 Wave</span><span>instant appear</span></div>
-  <div class="row"><span>✊ Fist</span><span>squeeze &amp; explode</span></div>
+  <div class="row"><span>✋ Hold palm still</span><span>start building</span></div>
+  <div class="row"><span>☝️ Circle free finger</span><span>grow it · place star</span></div>
+  <div class="row"><span>🤏 Pinch &amp; drag</span><span>move it</span></div>
+  <div class="row"><span>🤏🤏 Pinch both</span><span>size &amp; steer to turn</span></div>
+  <div class="row"><span>🙌 Both hands up</span><span>dance</span></div>
+  <div class="row"><span>✊✊ Both fists</span><span>explode</span></div>
   <div class="row"><span>✌️ Peace sign</span><span>next shape</span></div>
-  <div class="row"><span>🤏 Pinch</span><span>sparkle wand</span></div>
-  <div class="row"><span>✋ Move hand</span><span>spin / tilt</span></div>
-  <div class="row"><span>🙌 Two hands</span><span>stretch size</span></div>
   <hr>
-  <div class="row"><span><kbd>B</kbd></span><span>build without hands</span></div>
-  <div class="row"><span><kbd>Space</kbd></span><span>appear / explode</span></div>
+  <div class="row"><span><kbd>Space</kbd></span><span>build / explode</span></div>
   <div class="row"><span><kbd>1</kbd>–<kbd>7</kbd> <kbd>←</kbd><kbd>→</kbd></span><span>pick shape</span></div>
+  <div class="row"><span><kbd>D</kbd></span><span>dance</span></div>
+  <div class="row"><span><kbd>R</kbd></span><span>back to middle</span></div>
   <div class="row"><span><kbd>C</kbd></span><span>clean mode (record)</span></div>
-  <div class="row"><span><kbd>F</kbd></span><span>float on my palm</span></div>
   <div class="row"><span><kbd>V</kbd></span><span>camera brightness</span></div>
   <div class="row"><span><kbd>H</kbd> <kbd>S</kbd> <kbd>M</kbd></span><span>hand dots · snow · sound</span></div>
   <div class="row"><span><kbd>?</kbd></span><span>hide this</span></div>
@@ -377,15 +376,15 @@ const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat);
 bg.frustumCulled = false; bg.renderOrder = -1; scene.add(bg);
 
 const ptsMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uSizeK: { value: 30 } },
+  uniforms: { uTime: { value: 0 }, uSizeK: { value: 30 }, uPulse: { value: 0 } },
   vertexShader: `attribute float aSize; attribute float aAlpha; attribute float aTw; attribute float aPhase; attribute vec3 aColor;
-    uniform float uTime; uniform float uSizeK; varying vec3 vColor; varying float vAlpha;
+    uniform float uTime; uniform float uSizeK; uniform float uPulse; varying vec3 vColor; varying float vAlpha;
     void main(){
       vec4 mv = modelViewMatrix * vec4(position, 1.0);
       gl_Position = projectionMatrix * mv;
       float tw = 1.0 - aTw * 0.55 + aTw * 0.55 * sin(uTime * (1.5 + aPhase * 4.0) + aPhase * 40.0);
-      vAlpha = aAlpha * tw; vColor = aColor;
-      gl_PointSize = aSize * uSizeK / max(0.5, -mv.z) * (0.85 + 0.3 * tw * aTw);
+      vAlpha = aAlpha * tw * (1.0 + uPulse); vColor = aColor;
+      gl_PointSize = aSize * uSizeK / max(0.5, -mv.z) * (0.85 + 0.3 * tw * aTw) * (1.0 + uPulse * 0.3);
     }`,
   fragmentShader: `varying vec3 vColor; varying float vAlpha;
     void main(){
@@ -428,8 +427,11 @@ function updateCover() {
 /* ---------------------------------------------------------------- state */
 let shapes = [];
 let cur = 0, mode = 'idle', formT0 = 0, squeezeT0 = 0, T = 0, burstAt = -10;
-let rot = 0, rotVel = 0.35, yawOff = 0, tiltOff = 0, userScale = 1, palmMode = false;
-const center = new THREE.Vector3(), centerTarget = new THREE.Vector3();
+let rot = 0, rotVel = 0.35, userRot = 0, userScale = 1;
+const center = new THREE.Vector3(), basePos = new THREE.Vector3();
+const place = new THREE.Vector3();   // where the shape sits; pinch-drag moves it
+let pinchMode = 'none', grab = null, bothFist = 0, lastPinchT = -10, tipsTimer = 0;
+let dancing = false, danceForced = false, danceAmt = 0, danceHold = 0, danceLost = 0, danceLean = 0, danceLeanT = 0, lastBeat = -1;
 let snowOn = true, handDraw = 1, brightIdx = 0; const BRIGHT = [0.55, 0.85, 0.25, 0];
 const hands = [];
 let primary = null;
@@ -447,9 +449,9 @@ function startBuild(nx, ny) {
   anchorToHolder = nx != null;
   if (anchorToHolder) { holder.x = nx; holder.y = ny; holder.seen = T; }
   mode = 'build'; buildP = 0; starP = 0; starState = 'none'; baseT0 = T; autoBuild = false; pendingSwirl = 0;
-  built.fill(0); spawnF.fill(0); userScale = 1;
-  centerFromAnchor(shapes[cur], buildScale(shapes[cur])); center.copy(centerTarget);
-  swirlTip.set(center.x + VW * 0.25, center.y, 0.4);
+  built.fill(0); spawnF.fill(0); userScale = 1; userRot = 0; rot = 0;
+  place.set(0, 0, 0); basePos.copy(place); center.copy(place);   // always builds in the middle, standard size
+  swirlTip.set(VW * 0.25, 0, 0.4);
   sfx.base(); toast.classList.remove('on'); renderBar(); updateHint();
 }
 function finishBuild() {
@@ -458,12 +460,9 @@ function finishBuild() {
   emitSparks(top.x, top.y, top.z, 220, 3.2); emitSparks(center.x, center.y, center.z, 120, 2.5);
   sfx.finale(); showToast(cur === 0 ? '✨ Merry Christmas! ✨' : `${sh.icon}  ${sh.name}`); updateHint();
 }
-function buildScale(sh) { return baseScale(sh) * (anchorToHolder ? 0.55 : 1) * userScale; }
-function centerFromAnchor(sh, sc) {
-  if (anchorToHolder) centerTarget.set((holder.x - 0.5) * VW, (0.5 - holder.y) * VH + sh.hy * sc * 1.02, 0);
-  else if (palmMode && primary) centerTarget.set((primary.nx - 0.5) * VW, (0.5 - primary.ny) * VH + sh.hy * sc * 1.08, 0);
-  else centerTarget.set(0, 0, 0);
-}
+function buildScale(sh) { return baseScale(sh) * userScale; }
+function startDance() { if (dancing) return; dancing = true; startMusic(); showToast('🎶 Dance!'); }
+function stopDance() { if (!dancing) return; dancing = false; danceForced = false; stopMusic(); }
 let curSc = 1; const curM = new Float32Array(9);
 function worldOf(sh, p) {
   const m = curM;
@@ -497,7 +496,7 @@ function form(i = cur) {
   showToast(`${shapes[cur].icon}  ${shapes[cur].name}`);
   renderBar(); updateHint();
 }
-function squeeze() { if (mode !== 'form' && mode !== 'build') return; mode = 'squeeze'; squeezeT0 = T; sfx.squeeze(); updateHint(); }
+function squeeze() { if (mode !== 'form' && mode !== 'build') return; stopDance(); mode = 'squeeze'; squeezeT0 = T; sfx.squeeze(); updateHint(); }
 function burst() {
   mode = 'idle'; burstAt = T; anchorToHolder = false; starState = 'none';
   for (let k = 0; k < N; k++) {
@@ -507,13 +506,13 @@ function burst() {
   emitSparks(center.x, center.y, center.z, 160, 3.5);
   sfx.burst(); updateHint();
 }
-function toggle() { if (mode === 'form') squeeze(); else if (mode === 'idle') form(); else if (mode === 'build') autoBuild = true; }
-function next(dir = 1) {
-  if (mode === 'build') return;
-  const n = (cur + dir + shapes.length) % shapes.length;
+function toggle() { if (mode === 'form') squeeze(); else if (mode === 'idle') { startBuild(null); autoBuild = true; } else if (mode === 'build') autoBuild = true; }
+function pick(n) {
+  if (mode === 'build' || mode === 'squeeze') return;
   if (mode === 'form') form(n);
-  else { cur = n; renderBar(); updateHint(); showToast(`${shapes[cur].icon}  ${shapes[cur].name} — wave to reveal`); }
+  else { cur = n; renderBar(); updateHint(); showToast(`${shapes[cur].icon}  ${shapes[cur].name} — hold up your palm to build it`); }
 }
+function next(dir = 1) { pick((cur + dir + shapes.length) % shapes.length); }
 
 function emitSparks(x, y, z, count, speed = 1, warm = true) {
   for (let c = 0; c < count; c++) {
@@ -554,39 +553,37 @@ function update(dt) {
   }
   pendingSwirl = 0;
 
-  // controls from hands
-  const handOpen = primary && primary.ext >= 3;
-  if (handOpen && mode !== 'idle' && !anchorToHolder) {
-    const hx = primary.nx - 0.5, hy = primary.ny - 0.5;
-    if (sh.spin === 'yaw' && !sh.wobbleYaw) rotVel = lerp(rotVel, 0.35 + hx * 5, 1 - Math.exp(-dt * 3));
-    yawOff = lerp(yawOff, hx * 1.4, 1 - Math.exp(-dt * 4));
-    tiltOff = lerp(tiltOff, hy * 0.6, 1 - Math.exp(-dt * 4));
-  } else {
-    rotVel = lerp(rotVel, 0.35, 1 - Math.exp(-dt * 0.8));
-    yawOff = lerp(yawOff, 0, 1 - Math.exp(-dt * 1.2));
-    tiltOff = lerp(tiltOff, 0, 1 - Math.exp(-dt * 1.2));
-  }
+  // slow auto-spin (paused while two hands are steering it)
+  rotVel = pinchMode === 'two' ? 0 : lerp(rotVel, 0.35, 1 - Math.exp(-dt * 0.8));
   rot += rotVel * dt;
-  const openHands = hands.filter(h => h.ext >= 3);
-  if (openHands.length >= 2 && mode === 'form' && !anchorToHolder) {
-    const d = Math.hypot(openHands[0].nx - openHands[1].nx, (openHands[0].ny - openHands[1].ny) * innerHeight / innerWidth);
-    userScale = lerp(userScale, clamp(d / 0.4, 0.45, 1.9), 1 - Math.exp(-dt * 6));
+
+  // dance: bounce on the beat, squash on landing, sway, lean toward the hands
+  danceAmt = lerp(danceAmt, dancing ? 1 : 0, 1 - Math.exp(-dt * (dancing ? 6 : 3)));
+  danceLean = lerp(danceLean, dancing ? danceLeanT : 0, 1 - Math.exp(-dt * 5));
+  const bpos = beatPos(), bp = bpos % 1, kick = Math.exp(-bp * 7) * danceAmt;
+  ptsMat.uniforms.uPulse.value = kick * 0.8;
+  const hop = Math.abs(Math.sin(bpos * Math.PI)) * 0.045 * VH * danceAmt;
+  if (danceAmt > 0.5 && mode === 'form' && Math.floor(bpos) !== lastBeat) {
+    lastBeat = Math.floor(bpos);
+    for (let k = 0; k < 6; k++) { const j = (R() * N) | 0; emitSparks(M.P[j * 3], M.P[j * 3 + 1], M.P[j * 3 + 2], 6, 1.4); }
   }
 
   let sc = buildScale(sh);
-  if (!anchorToHolder && palmMode) sc *= 0.5;
   if (sh.pulse) { const p = (T * 1.1) % 1; sc *= 1 + 0.07 * (Math.exp(-(((p - 0.05) / 0.04) ** 2)) + 0.6 * Math.exp(-(((p - 0.22) / 0.05) ** 2))); }
-  if (anchorToHolder || !palmMode || primary) centerFromAnchor(sh, sc);
-  center.lerp(centerTarget, 1 - Math.exp(-dt * (anchorToHolder ? 10 : 7)));
+  basePos.lerp(place, 1 - Math.exp(-dt * 14));
+  center.set(basePos.x, basePos.y + hop, basePos.z);
   curSc = sc;
 
   let yaw = 0, roll = 0;
-  if (sh.spin === 'yaw') yaw = sh.wobbleYaw ? Math.sin(T * 0.6) * 0.5 + yawOff : rot;
-  else if (sh.spin === 'roll') { roll = rot * 0.4; yaw = Math.sin(T * 0.6) * 0.35 + yawOff; }
-  else yaw = Math.sin(T * 0.5) * 0.3 + yawOff;
-  mat.makeRotationX((sh.tilt || 0) + tiltOff);
+  if (sh.spin === 'yaw') yaw = (sh.wobbleYaw ? Math.sin(T * 0.6) * 0.5 : rot) + userRot;
+  else if (sh.spin === 'roll') { roll = rot * 0.4 + userRot; yaw = Math.sin(T * 0.6) * 0.35; }
+  else yaw = Math.sin(T * 0.5) * 0.3 + userRot;
+  const swayZ = Math.sin(bpos * Math.PI) * 0.16 * danceAmt + danceLean;
+  mat.makeRotationZ(swayZ);
+  mat.multiply(tmp.makeRotationX(sh.tilt || 0));
   if (sh.lean) mat.multiply(tmp.makeRotationZ(sh.lean));
   mat.multiply(tmp.makeRotationY(yaw)); mat.multiply(tmp.makeRotationZ(roll));
+  const sq = kick * 0.14; mat.multiply(tmp.makeScale(1 + sq * 0.5, 1 - sq, 1 + sq * 0.5));
   const e = mat.elements, m00 = e[0], m01 = e[4], m02 = e[8], m10 = e[1], m11 = e[5], m12 = e[9], m20 = e[2], m21 = e[6], m22 = e[10];
   curM.set([m00, m01, m02, m10, m11, m12, m20, m21, m22]);
   const building = mode === 'build', gate = buildP * 1.27, sC = sh.starC, holdStar = building && starState === 'held';
@@ -674,33 +671,16 @@ function classify(lm) {
   else if (d(4, 8) < palm * 0.3) g = 'pinch';
   else if (ext[0] && ext[1] && !ext[2] && !ext[3]) g = 'peace';
   else if (n >= 4) g = 'open';
-  return { g, n };
-}
-
-const waveHist = []; let waveCool = 0;
-function detectWave(now, x, open) {
-  if (!open) { waveHist.length = 0; return false; }
-  waveHist.push([now, x]);
-  while (waveHist.length && now - waveHist[0][0] > 1400) waveHist.shift();
-  if (now < waveCool || waveHist.length < 6) return false;
-  const TH = 0.04; let dir = 0, ext = waveHist[0][1], rev = 0;
-  for (const [, px] of waveHist) {
-    if (dir === 0) { if (px - ext > TH) { dir = 1; ext = px; } else if (ext - px > TH) { dir = -1; ext = px; } }
-    else if (dir === 1) { if (px > ext) ext = px; else if (ext - px > TH) { rev++; dir = -1; ext = px; } }
-    else { if (px < ext) ext = px; else if (px - ext > TH) { rev++; dir = 1; ext = px; } }
-  }
-  if (rev >= 2) { waveHist.length = 0; waveCool = now + 1300; return true; }
-  return false;
+  return { g, n, pr: d(4, 8) / palm };
 }
 
 let gCand = 'none', gCount = 0, gStable = 'none', peaceCool = 0, sparkTick = 0;
 const NEED = { fist: 4, peace: 6, pinch: 2, open: 3, other: 3, none: 4 };
 const LABEL = { fist: '✊ Fist', peace: '✌️ Peace', pinch: '🤏 Pinch', open: '✋ Open hand', other: '🖐 Hand', none: 'Show your hand' };
 function onGesture(g, now) {
-  if (g === 'fist' && mode === 'form' && !anchorToHolder) squeeze();
   if (g === 'peace' && mode !== 'build' && now > peaceCool) { peaceCool = now + 1200; next(1); }
 }
-const swirlHist = []; let swirlW = 0, holderFist = 0;
+const swirlHist = []; let swirlW = 0;
 function trackSwirl(h, now) {
   if (!h) { swirlHist.length = 0; swirlW *= 0.8; swirlOn = false; return; }
   const ar = innerWidth / innerHeight, tx = h.pts[8][0], ty = h.pts[8][1];
@@ -729,21 +709,27 @@ function handleHands(res, now) {
     const pts = lm.map(p => toScreen(p.x, p.y));
     const palmIdx = [0, 5, 9, 17];
     const nx = palmIdx.reduce((s, i) => s + pts[i][0], 0) / 4, ny = palmIdx.reduce((s, i) => s + pts[i][1], 0) / 4;
-    const { g, n } = classify(lm);
+    const { g, n, pr } = classify(lm);
     const size = Math.hypot((pts[0][0] - pts[9][0]) * innerWidth, (pts[0][1] - pts[9][1]) * innerHeight);
-    hands.push({ pts, nx, ny, g, ext: n, size });
+    hands.push({ pts, nx, ny, g, ext: n, size, pr });
   }
   hands.sort((a, b) => b.size - a.size);
   primary = hands[0] || null;
 
-  // how long each hand has been held still
+  // follow each hand from frame to frame: how long it's been still, and a steady pinch state
   const dtF = Math.min(0.1, (now - lastHandsT) / 1000); lastHandsT = now;
   for (const h of hands) {
     let bd = 1e9, best = null;
     for (const p of prevHands) { const d = Math.hypot(p.nx - h.nx, p.ny - h.ny); if (d < bd) { bd = d; best = p; } }
-    h.still = best && bd < 0.012 ? best.still + dtF : 0;
+    const same = best && bd < 0.08;
+    h.still = same && bd < 0.012 ? best.still + dtF : 0;
+    // pinch starts when the fingers touch and only ends once they're clearly apart (no flicker)
+    const wasP = same ? best.pinched : false;
+    h.pinched = h.g !== 'fist' && (wasP ? h.pr < 0.45 : h.pr < 0.25);
+    const mx = (h.pts[4][0] + h.pts[8][0]) / 2, my = (h.pts[4][1] + h.pts[8][1]) / 2;
+    h.px = same && wasP ? lerp(best.px, mx, 0.4) : mx; h.py = same && wasP ? lerp(best.py, my, 0.4) : my;
   }
-  prevHands = hands.map(h => ({ nx: h.nx, ny: h.ny, still: h.still }));
+  prevHands = hands.map(h => ({ nx: h.nx, ny: h.ny, still: h.still, pinched: h.pinched, px: h.px, py: h.py }));
   // the palm holding the tree, and the other hand that swirls it into being
   let holderHand = null, swirlHand = null;
   if (anchorToHolder) {
@@ -754,7 +740,10 @@ function handleHands(res, now) {
     swirlHand = hands.find(h => h !== holderHand) || null;
   } else if (mode === 'build') swirlHand = primary;
   trackSwirl(swirlHand, now);
-  if (holderHand && holderHand.g === 'fist') { if (++holderFist === 4) squeeze(); } else holderFist = 0;
+  // explode only when BOTH hands are fists
+  if (hands.length >= 2 && hands[0].g === 'fist' && hands[1].g === 'fist') { if (++bothFist === 4) squeeze(); } else bothFist = 0;
+  updatePinch();
+  updateDanceFromHands(dtF);
   if (mode === 'idle' && T - burstAt > 1.8) {
     const c = hands.find(h => h.ext >= 4 && h.still > 0.45);
     if (c) startBuild(c.nx, c.ny);
@@ -766,16 +755,43 @@ function handleHands(res, now) {
   pillText.textContent = LABEL[gStable] + (hands.length > 1 ? '  ·  2 hands' : '');
   pill.classList.toggle('live', !!primary);
 
-  if (primary && mode !== 'build' && !anchorToHolder && detectWave(now, primary.nx, primary.ext >= 3)) {
-    const wx = (primary.nx - 0.5) * VW, wy = (0.5 - primary.ny) * VH;
-    emitSparks(wx, wy, 0, 90, 2.2);
-    if (mode === 'idle') form(); else if (mode === 'form') { rotVel += 4; sfx.morph(); }
+}
+const toWorld = (x, y) => [(x - 0.5) * VW, (0.5 - y) * VH];
+function updatePinch() {
+  const pinchers = mode === 'form' && !dancing ? hands.filter(h => h.pinched).sort((a, b) => a.px - b.px) : [];
+  const pm = pinchers.length >= 2 ? 'two' : pinchers.length === 1 ? 'one' : 'none';
+  if (pm !== 'none') lastPinchT = T;
+  if (pm !== pinchMode) { pinchMode = pm; grab = null; if (pm !== 'none') sfx.grab(); }
+  if (pm === 'one') {
+    // grab and drag: the shape moves by however much the pinch moves (never snaps to the hand)
+    const [wx, wy] = toWorld(pinchers[0].px, pinchers[0].py);
+    if (!grab) grab = { wx, wy, x: place.x, y: place.y };
+    place.x = clamp(grab.x + wx - grab.wx, -VW * 0.5, VW * 0.5);
+    place.y = clamp(grab.y + wy - grab.wy, -VH * 0.5, VH * 0.5);
+    emitSparks(wx, wy, 0.3, 2, 0.4);
+  } else if (pm === 'two') {
+    // two pinches: apart/together = size, tilt like a steering wheel = turn, move both = move
+    const [ax, ay] = toWorld(pinchers[0].px, pinchers[0].py), [bx, by] = toWorld(pinchers[1].px, pinchers[1].py);
+    const dist = Math.hypot(bx - ax, by - ay), ang = Math.atan2(by - ay, bx - ax), mx = (ax + bx) / 2, my = (ay + by) / 2;
+    if (!grab) grab = { dist: Math.max(0.05, dist), ang, s: userScale, r: userRot, mx, my, x: place.x, y: place.y };
+    userScale = clamp(grab.s * dist / grab.dist, 0.3, 2.6);
+    let da = ang - grab.ang; if (da > Math.PI) da -= TAU; else if (da < -Math.PI) da += TAU;
+    userRot = grab.r - da * 1.6;
+    place.x = clamp(grab.x + mx - grab.mx, -VW * 0.5, VW * 0.5); place.y = clamp(grab.y + my - grab.my, -VH * 0.5, VH * 0.5);
+    emitSparks(ax, ay, 0.3, 2, 0.4); emitSparks(bx, by, 0.3, 2, 0.4);
   }
-  for (const h of hands) {
-    if (h.g !== 'pinch') continue;
-    const mx = (h.pts[4][0] + h.pts[8][0]) / 2, my = (h.pts[4][1] + h.pts[8][1]) / 2;
-    emitSparks((mx - 0.5) * VW, (0.5 - my) * VH, 0.3, 7, 0.7);
-    if (now > sparkTick) { sparkTick = now + 110; sfx.tink(); }
+}
+function updateDanceFromHands(dtF) {
+  if (danceForced) return;
+  const up = hands.filter(h => h.ext >= 4 && h.ny < 0.45 && !h.pinched);   // palms in the top half of the screen
+  const want = mode === 'form' && up.length >= 2 && T - lastPinchT > 0.8;
+  if (want) {
+    danceLost = 0; danceHold += dtF;
+    danceLeanT = -((up[0].nx + up[1].nx) / 2 - 0.5) * 0.9;
+    if (!dancing && danceHold > 0.4) startDance();
+  } else {
+    danceHold = 0;
+    if (dancing) { danceLost += dtF; if (danceLost > 0.5) stopDance(); }
   }
 }
 function drawHands() {
@@ -783,6 +799,10 @@ function drawHands() {
   if (!handDraw || document.body.classList.contains('clean') && handDraw === 2) return;
   const w = fx.width, h = fx.height, dpr = devicePixelRatio;
   for (const hd of hands) {
+    if (hd.pinched && mode === 'form') {
+      fxc.strokeStyle = 'rgba(255,214,130,.9)'; fxc.lineWidth = 2.5 * dpr;
+      fxc.beginPath(); fxc.arc(hd.px * w, hd.py * h, 24 * dpr, 0, TAU); fxc.stroke();
+    }
     if (handDraw === 2) {
       fxc.strokeStyle = 'rgba(255,255,255,.28)'; fxc.lineWidth = 1.5 * dpr; fxc.beginPath();
       for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]]) {
@@ -845,13 +865,13 @@ function bell(f, when, dur = 1.4, vol = 0.12) {
   g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(vol, when + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
   o.start(when); o2.start(when); o.stop(when + dur + 0.05); o2.stop(when + dur + 0.05);
 }
+let noiseBuf = null;
 function noise(when, dur, vol, f0, f1, type) {
-  const len = Math.ceil(AC.sampleRate * dur), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = R() * 2 - 1;
+  if (!noiseBuf) { noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1; }
   const src = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
-  src.buffer = buf; fl.type = type; fl.frequency.setValueAtTime(f0, when); fl.frequency.exponentialRampToValueAtTime(f1, when + dur);
+  src.buffer = noiseBuf; src.loop = true; fl.type = type; fl.frequency.setValueAtTime(f0, when); fl.frequency.exponentialRampToValueAtTime(f1, when + dur);
   g.gain.setValueAtTime(vol, when); g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-  src.connect(fl); fl.connect(g); g.connect(master); src.start(when);
+  src.connect(fl); fl.connect(g); g.connect(master); src.start(when); src.stop(when + dur + 0.02);
 }
 const ok = () => AC && !muted;
 const sfx = {
@@ -859,12 +879,42 @@ const sfx = {
   morph() { if (!ok()) return; const t = AC.currentTime; [1568, 2093, 2637].forEach((f, i) => bell(f, t + i * 0.05, 0.9, 0.08)); },
   squeeze() { if (!ok()) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(720, t + 0.3); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.36); },
   burst() { if (!ok()) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.35); g.gain.setValueAtTime(0.6, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.5); noise(t, 0.9, 0.35, 4000, 180, 'lowpass'); [2093, 2637, 3136].forEach((f, i) => bell(f, t + 0.08 + i * 0.06, 1.2, 0.05)); },
+  grab() { if (!ok()) return; const t = AC.currentTime; bell(1318, t, 0.35, 0.05); bell(1760, t + 0.04, 0.35, 0.04); },
   tink() { if (!ok()) return; const p = [2093, 2349, 2637, 3136, 3520]; bell(p[(R() * 5) | 0], AC.currentTime, 0.45, 0.025); },
   rise(p) { if (!ok()) return; const s = [784, 880, 1046, 1175, 1318, 1568, 1760, 2093, 2349, 2637]; bell(s[clamp(Math.floor(p * 8 + R() * 2), 0, 9)], AC.currentTime, 0.6, 0.035); },
   base() { if (!ok()) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(90, t + 0.25); o.frequency.exponentialRampToValueAtTime(45, t + 0.5); g.gain.setValueAtTime(0.0001, t); g.gain.setValueAtTime(0.35, t + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.65); noise(t, 0.35, 0.05, 6000, 800, 'bandpass'); bell(523, t + 0.25, 1.2, 0.06); bell(784, t + 0.3, 1.2, 0.05); },
   launch() { if (!ok()) return; const t = AC.currentTime; noise(t, 0.7, 0.12, 400, 7000, 'bandpass'); [1568, 2093, 2637, 3136].forEach((f, i) => bell(f, t + i * 0.06, 0.8, 0.05)); },
   finale() { if (!ok()) return; const t = AC.currentTime; [523, 659, 784, 1046, 1318, 1568, 2093, 2637].forEach((f, i) => bell(f, t + i * 0.035, 2.4, 0.08)); noise(t, 1.8, 0.06, 9000, 4000, 'highpass'); },
 };
+
+
+/* ---------------------------------------------------------------- dance music (Jingle Bells chorus, public domain) */
+const BPM = 132;
+const JB = [[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2]];
+const midi = m => 440 * 2 ** ((m - 69) / 12);
+let beatT0 = 0, musicTimer = 0, nextTick = 0, nextNote = 0, noteIdx = 0;
+const clockNow = () => AC ? AC.currentTime : performance.now() / 1000;
+function beatPos() { return dancing || danceAmt > 0.01 ? Math.max(0, clockNow() - beatT0) * BPM / 60 : 0; }
+function kick(t) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12); g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.3); }
+function startMusic() {
+  beatT0 = clockNow() + 0.08; nextTick = 0; nextNote = 0; noteIdx = 0;
+  clearInterval(musicTimer); if (AC) musicTimer = setInterval(scheduleMusic, 40);
+}
+function stopMusic() { clearInterval(musicTimer); }
+function scheduleMusic() {
+  if (!AC || !dancing) return;
+  const spb = 60 / BPM, horizon = AC.currentTime + 0.25;
+  while (beatT0 + nextTick * spb < horizon) {
+    const t = beatT0 + nextTick * spb, onBeat = nextTick % 1 === 0;
+    if (!muted) { if (onBeat) kick(t); noise(t, 0.05, onBeat ? 0.07 : 0.04, 9000, 7000, 'highpass'); }
+    nextTick += 0.5;
+  }
+  while (beatT0 + nextNote * spb < horizon) {
+    const [m, d] = JB[noteIdx % JB.length], t = beatT0 + nextNote * spb;
+    if (!muted) bell(midi(m + 12), t, Math.min(1.4, d * spb * 1.8), 0.07);
+    nextNote += d; noteIdx++;
+  }
+}
 
 /* ---------------------------------------------------------------- UI */
 const hint = document.getElementById('hint'), toast = document.getElementById('toast'), tips = document.getElementById('tips');
@@ -876,11 +926,12 @@ function updateHint() {
   const idle = mode === 'idle';
   const sh = shapes[cur];
   const live = hasCam && tracker;
-  const verb = live ? '✋ Hold up your palm' : 'Press <kbd>B</kbd> to build · <kbd>Space</kbd> for instant';
-  const sub = live ? `then swirl a finger on your other hand to grow the ${sh.name.toLowerCase()} · or <span class="wave">👋</span> wave for instant magic` : `${sh.icon} ${sh.name} is ready`;
+  const verb = live ? '✋ Hold up your palm' : 'Press <kbd>Space</kbd> to build it';
+  const sub = live ? `then circle a finger on your other hand to grow the ${sh.name.toLowerCase()}` : `${sh.icon} ${sh.name} is ready`;
   hint.innerHTML = `${verb}<span class="sub">${sub}</span>`;
   hint.style.opacity = idle ? 1 : 0;
-  tips.style.opacity = mode === 'form' ? 1 : 0;
+  clearTimeout(tipsTimer); tips.style.opacity = mode === 'form' ? 1 : 0;
+  if (mode === 'form') tipsTimer = setTimeout(() => { tips.style.opacity = 0; }, 7000);
   stageText = mode !== 'build' ? '' : starState === 'none' ? (live ? '☝️ Swirl a finger on your other hand to grow it' : '🌀 Press Space to grow it')
     : starState === 'held' ? (live ? '⭐ One more finger swirl to place the star' : '⭐ Press Space to place the star') : '';
   stageMsg.textContent = stageText;
@@ -895,7 +946,7 @@ function renderBar() {
     const b = document.createElement('button');
     b.textContent = `${s.icon} ${i === 6 ? 'Text' : s.name.replace('Christmas ', '')}`;
     b.className = i === cur ? 'on' : '';
-    b.onclick = () => form(i);
+    b.onclick = () => pick(i);
     bar.appendChild(b);
   });
 }
@@ -907,14 +958,14 @@ addEventListener('keydown', e => {
   else if (k === 'b') { if (mode === 'idle') startBuild(null); }
   else if (k === 'arrowright') next(1);
   else if (k === 'arrowleft') next(-1);
-  else if (/^[1-7]$/.test(k)) form(+k - 1);
+  else if (/^[1-7]$/.test(k)) pick(+k - 1);
   else if (k === 'c') document.body.classList.toggle('clean');
-  else if (k === 'f') { palmMode = !palmMode; showToast(palmMode ? '✋ Floating on your palm' : '🎯 Centred'); }
+  else if (k === 'd') { if (dancing) stopDance(); else if (mode === 'form') { danceForced = true; startDance(); } }
   else if (k === 'h') { handDraw = (handDraw + 1) % 3; showToast(['Hand dots off', 'Fingertip glow', 'Full hand skeleton'][handDraw]); }
   else if (k === 's') { snowOn = !snowOn; showToast(snowOn ? '❄️ Snow on' : 'Snow off'); }
   else if (k === 'm') { muted = !muted; showToast(muted ? '🔇 Muted' : '🔊 Sound on'); }
   else if (k === 'v') { brightIdx = (brightIdx + 1) % BRIGHT.length; bgMat.uniforms.uBright.value = BRIGHT[brightIdx]; showToast(['Camera dimmed', 'Camera bright', 'Camera dark', 'Camera off'][brightIdx]); }
-  else if (k === 'r') { userScale = 1; showToast('Size reset'); }
+  else if (k === 'r') { userScale = 1; userRot = 0; place.set(0, 0, 0); showToast('Back to the middle'); }
   else if (k === '?' || k === '/') document.getElementById('help').classList.toggle('hide');
 });
 glCanvas.addEventListener('dblclick', toggle);
@@ -938,7 +989,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (tracker && video.readyState >= 2 && video.currentTime !== lastVT) {
     lastVT = video.currentTime;
-    try { handleHands(tracker.detectForVideo(video, now), now); } catch (e) { console.warn(e); }
+    try { const res = tracker.detectForVideo(video, now); window.__lastLandmarks = res.landmarks; if (!window.__testHands) handleHands(res, now); } catch (e) { console.warn(e); }
   }
   update(dt);
   renderer.render(scene, camera);
@@ -947,7 +998,8 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-window.magic = { build: (x, y) => startBuild(x ?? null, y), autoBuild: () => { autoBuild = true; }, get buildP() { return buildP; }, get starState() { return starState; }, form, burst: () => { if (mode === 'form') squeeze(); }, next, get mode() { return mode; }, get shape() { return shapes[cur].name; }, get tracker() { return !!tracker; } };
+window.__handleHands = handleHands; window.__dbg = { M, shapes, get center() { return center; }, get basePos() { return basePos; } };
+window.magic = { get place() { return [place.x, place.y]; }, get userScale() { return userScale; }, get userRot() { return userRot; }, get dancing() { return dancing; }, get pinchMode() { return pinchMode; }, build: (x, y) => startBuild(x ?? null, y), autoBuild: () => { autoBuild = true; }, get buildP() { return buildP; }, get starState() { return starState; }, form, burst: () => { if (mode === 'form') squeeze(); }, next, get mode() { return mode; }, get shape() { return shapes[cur].name; }, get tracker() { return !!tracker; } };
 </script>
 </body>
 </html>

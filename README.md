@@ -1,6 +1,6 @@
 # Hand Magic
 
-Hold up one open palm and the base of a glowing particle Christmas tree drops onto it. With your free hand, draw circles in the air with your index finger and the tree pours out of your fingertip and grows on your palm, with sparkles. When it's full, a star appears in your swirling hand; one more swirl sends it to the top. Make a fist with the palm hand and it all explodes into snow.
+Hold up one open palm and the base of a glowing particle Christmas tree drops onto it. With your free hand, draw circles in the air with your index finger and the tree pours out of your fingertip and grows on your palm, with sparkles. When it's full, a star appears in your swirling hand; one more swirl sends it to the top. Pinch to move it, pinch with both hands to resize and turn it, raise both hands to make it dance, and make two fists to explode it into snow.
 One HTML file, runs in Chrome or Edge on Mac or Windows. Hand tracking (Google MediaPipe) runs on the computer; no video is uploaded.
 
 ## Run it
@@ -13,20 +13,18 @@ One HTML file, runs in Chrome or Edge on Mac or Windows. Hand tracking (Google M
 ## Gestures
 | Gesture | What happens |
 |---|---|
-| ✋ Hold one palm still (½ second) | the base lands on your palm |
-| ☝️ Circle the index finger of your free hand (either hand) | the tree grows (about 2–3 circles) |
-| | keep the swirling hand about as close to the camera as the palm |
-| ☝️ One more circle | the star flies from your hand to the top |
-| 👋 Wave (side to side) | instant version: the shape just appears |
-| ✊ Fist | squeeze, then explode into snow |
+| ✋ Hold one palm up, still (½ second) | the base drops into the middle of the screen |
+| ☝️ Circle the index finger of your free hand | the tree grows (about 2–3 circles); keep that hand about as close to the camera as the palm |
+| ☝️ One more circle | the star flies from your fingertip to the top |
+| 🤏 Pinch and drag | grab the tree and move it; let go to drop it |
+| 🤏🤏 Pinch with both hands | pull apart / push together = size; tilt like a steering wheel = turn |
+| 🙌 Both hands open and raised | dance: the tree bounces to a jingle beat; lower your hands to stop |
+| ✊✊ Both fists | squeeze, then explode into snow |
 | ✌️ Peace sign | next shape |
-| 🤏 Pinch | sparkle wand from your fingertips |
-| ✋ Move hand left/right, up/down | spin and tilt |
-| 🙌 Two open hands | pull apart / push together to resize |
 
 ## Keys
-`B` build without hands (then `Space` to grow it) · `Space` appear/explode · `1`–`7` or `←` `→` pick shape · `C` clean mode for screen recording (hides all UI and the cursor) ·
-`F` float the shape on your palm · `V` camera bright/dim/dark/off · `H` fingertip glow / skeleton / off · `S` snow · `M` sound · `R` reset size · `?` help
+`Space` build (auto-grows) / explode · `1`–`7` or `←` `→` pick shape · `D` dance · `R` back to the middle ·
+`C` clean mode for screen recording (hides all UI and the cursor) · `V` camera bright/dim/dark/off · `H` fingertip glow / skeleton / off · `S` snow · `M` sound · `?` help
 
 ## Shapes
 Christmas Tree, Snowman, Snowflake, Heart (beats), Saturn, Galaxy, and custom text.
