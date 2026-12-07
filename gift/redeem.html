@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05060c">
+<title>Gift Voucher</title>
+<style>
+  :root { --ink:#f7f3ea; --dim:rgba(247,243,234,.66); --line:rgba(255,255,255,.13); --gold:#f3cf7a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; background:#05060c; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+  body { background:radial-gradient(ellipse at 50% 0%, rgba(120,20,30,.55) 0%, rgba(5,6,12,1) 60%) fixed, #05060c;
+    padding:calc(28px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px)); }
+  main { max-width:460px; margin:0 auto; }
+  .serif { font-family:"Didot","Bodoni 72","Playfair Display",Georgia,"Times New Roman",serif; font-weight:500; }
+  .brand { text-align:center; letter-spacing:.42em; font-size:12px; color:var(--gold); text-transform:uppercase; padding-left:.42em; }
+  h1 { text-align:center; font-size:34px; margin:10px 0 22px; }
+  .card { background:rgba(14,14,22,.85); border:1px solid var(--line); border-radius:24px; padding:22px 20px; margin-bottom:16px; }
+  .ticket { position:relative; overflow:hidden; }
+  .ticket::after { content:""; position:absolute; inset:0; border-radius:24px; pointer-events:none; box-shadow:inset 0 0 0 1px var(--tc,#f3cf7a); opacity:.45; }
+  .tier { font-size:12px; letter-spacing:.2em; font-weight:750; text-transform:uppercase; }
+  .icon { font-size:44px; line-height:1; margin:12px 0 6px; }
+  .name { font-size:30px; margin:0 0 6px; }
+  .for { margin:14px 0; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.06); border:1px solid var(--line); }
+  .for span { display:block; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); }
+  .for b { font-size:18px; }
+  .reward { color:var(--dim); font-size:15px; line-height:1.45; margin:0; }
+  .code { margin:16px 0 4px; text-align:center; font:700 24px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing:.08em; padding:16px; border-radius:16px; border:1px dashed rgba(243,207,122,.7); background:rgba(243,207,122,.08); word-break:break-all; }
+  .status { display:inline-flex; align-items:center; gap:6px; margin-top:12px; padding:6px 12px; border-radius:99px; font-size:13px; font-weight:650; }
+  .ok { background:rgba(74,222,128,.14); color:#86efac; border:1px solid rgba(74,222,128,.35); }
+  .used { background:rgba(251,191,36,.12); color:#fcd34d; border:1px solid rgba(251,191,36,.35); }
+  .bad { background:rgba(248,113,113,.12); color:#fca5a5; border:1px solid rgba(248,113,113,.35); }
+  h2 { font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--gold); margin:0 0 10px; font-weight:650; }
+  ul { margin:0; padding-left:18px; color:var(--dim); font-size:14px; line-height:1.55; }
+  .row { display:flex; gap:8px; }
+  input { flex:1; min-width:0; font:inherit; font-size:16px; text-transform:uppercase; color:var(--ink); background:rgba(255,255,255,.07); border:1px solid var(--line); border-radius:12px; padding:12px; outline:none; }
+  input:focus { border-color:rgba(243,207,122,.7); }
+  button { font:inherit; font-weight:650; border:0; border-radius:12px; padding:0 16px; background:linear-gradient(180deg,#ffe7b0,#eebd5a); color:#1d1406; cursor:pointer; }
+  button.ghost { background:rgba(255,255,255,.1); color:var(--ink); padding:11px 16px; margin-top:12px; width:100%; }
+  #result { margin-top:14px; }
+  .fine { font-size:12px; color:rgba(247,243,234,.45); line-height:1.45; text-align:center; margin-top:18px; }
+  a { color:var(--gold); }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand" id="brand"></div>
+  <h1 class="serif" id="title">Your gift voucher</h1>
+  <div id="voucher"></div>
+  <div class="card">
+    <h2>Staff check</h2>
+    <div class="row"><input id="codeIn" placeholder="NOEL-CROWN-7KQ2X" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Voucher code"><button id="checkBtn">Check</button></div>
+    <div id="result"></div>
+  </div>
+  <p class="fine">Mock demo for a fictional brand. Codes are checked in this browser and "redeemed" is only remembered on this device. A live campaign checks and marks codes on the brand's own system. <a href="./">Play Gift Magic</a></p>
+</main>
+<script src="config.js"></script>
+<script>
+const CFG = window.GIFT_CONFIG, TIERS = window.GIFT_TIERS, CODES = window.GIFT_CODES;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEY = 'giftmagic:redeemed';
+const used = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
+const markUsed = c => { try { const u = used(); u[c] = new Date().toISOString(); localStorage.setItem(KEY, JSON.stringify(u)); } catch (e) {} };
+const fmt = iso => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const how = () => CFG.howToRedeem.map(h => `<li>${esc(h.replace('{site}', CFG.site).replace('{validUntil}', CFG.validUntil))}</li>`).join('');
+$('brand').textContent = CFG.brand;
+
+function statusPill(r) {
+  if (!r.ok) return `<span class="status bad">✕ Not a valid ${esc(CFG.brand)} code</span>`;
+  const u = used()[r.code];
+  return u ? `<span class="status used">● Already redeemed ${esc(fmt(u))}</span>` : `<span class="status ok">✓ Valid · not yet redeemed</span>`;
+}
+function voucher(r) {
+  const p = r.prize, t = TIERS[p.tier];
+  return `<div class="card ticket" style="--tc:${t.css}">
+    <div class="tier" style="color:${t.css}">${p.secret ? 'Secret exclusive' : esc(p.tier)} · ${p.odds}% chance</div>
+    <div class="icon">${p.icon}</div>
+    <div class="name serif">${esc(p.name)}</div>
+    <div class="for"><span>Redeem for</span><b>${esc(p.redeemFor)}</b></div>
+    <p class="reward">${esc(p.reward)}</p>
+    <div class="code">${esc(r.code)}</div>
+    <div style="text-align:center">${statusPill(r)}</div>
+  </div>
+  <div class="card"><h2>How to redeem</h2><ul>${how()}</ul></div>`;
+}
+function check(code, fromStaff) {
+  const r = CODES.read(code);
+  if (!fromStaff) return r;
+  if (!r.ok) { $('result').innerHTML = statusPill(r); return r; }
+  $('result').innerHTML = `<div style="font-size:15px;line-height:1.45"><b>${r.prize.icon} ${esc(r.prize.redeemFor)}</b><br><span style="color:var(--dim)">${esc(r.prize.name)} · ${esc(r.prize.tier)}</span></div>
+    ${statusPill(r)}${used()[r.code] ? '' : '<button class="ghost" id="useBtn">Mark as redeemed</button>'}`;
+  const b = $('useBtn');
+  if (b) b.onclick = () => { markUsed(r.code); check(r.code, true); render(); };
+  return r;
+}
+function render() {
+  const code = new URLSearchParams(location.search).get('code');
+  if (!code) { $('title').textContent = 'Redeem a gift'; $('voucher').innerHTML = ''; return; }
+  const r = CODES.read(code);
+  $('voucher').innerHTML = r.ok ? voucher(r) : `<div class="card" style="text-align:center">${statusPill(r)}<p class="reward" style="margin-top:12px">Check the code and try again.</p></div>`;
+  if (!$('codeIn').value) $('codeIn').value = r.code;
+}
+$('checkBtn').onclick = () => check($('codeIn').value, true);
+$('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') check($('codeIn').value, true); });
+render();
+</script>
+</body>
+</html>

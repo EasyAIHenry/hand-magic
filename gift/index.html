@@ -74,6 +74,7 @@
     color:var(--ink); touch-action:pan-y; -webkit-user-select:text; user-select:text; overflow:auto; -webkit-overflow-scrolling:touch; }
   #legend { left:50%; top:50%; transform:translate(-50%,-50%); width:min(440px,calc(100vw - 28px)); max-height:calc(100% - 40px - var(--st) - var(--sb));
     border-radius:22px; padding:20px 20px 16px; z-index:40; }
+  .lrow .rw b { color:var(--ink); font-weight:600; }
   #legend h3, #card h3 { margin:0 0 4px; font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); font-weight:600; }
   #legend h2 { margin:0 0 14px; font-size:24px; font-weight:500; }
   .lrow { display:grid; grid-template-columns:34px 1fr auto; gap:4px 10px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
@@ -99,6 +100,11 @@
   .code { display:flex; align-items:center; gap:8px; padding:8px 8px 8px 14px; border-radius:14px; border:1px dashed rgba(243,207,122,.6); background:rgba(243,207,122,.08); }
   .code span { flex:1; font:700 18px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing:.08em; word-break:break-all; }
   .code button { border:0; border-radius:10px; padding:9px 12px; background:rgba(255,255,255,.12); font-size:14px; font-weight:600; }
+  .redeemfor { display:flex; flex-direction:column; gap:2px; margin:0 0 10px; padding:10px 14px; border-radius:14px; background:rgba(255,255,255,.06); border:1px solid var(--line); }
+  .redeemfor span { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); }
+  .redeemfor b { font-size:16px; font-weight:650; }
+  .how { margin:10px 0 0; padding-left:18px; font-size:12.5px; color:var(--dim); line-height:1.45; }
+  .voucher { display:inline-block; margin-top:8px; font-size:13.5px; color:var(--gold); text-decoration:underline; text-underline-offset:3px; }
   #mailForm { margin-top:14px; display:grid; gap:8px; }
   #mailForm .row { display:flex; gap:8px; }
   #mail { flex:1; min-width:0; font:inherit; font-size:16px; color:var(--ink); background:rgba(255,255,255,.07); border:1px solid var(--line); border-radius:12px; padding:11px 12px; outline:none; }
@@ -141,7 +147,10 @@
   <div id="cTier"></div>
   <h2 id="cName" class="serif"></h2>
   <p id="cReward"></p>
+  <div class="redeemfor"><span>Redeem for</span><b id="cFor"></b></div>
   <div class="code"><span id="cCode"></span><button id="copyBtn" type="button">Copy</button></div>
+  <ul class="how" id="cHow"></ul>
+  <a id="cVoucher" class="voucher" target="_blank" rel="noopener">Open my voucher →</a>
   <form id="mailForm" novalidate>
     <div class="row"><input id="mail" type="email" inputmode="email" autocomplete="email" placeholder="your@email.com" aria-label="Email"><button type="submit" id="sendBtn">Email it</button></div>
     <label><input type="checkbox" id="optin"> <span id="optinText"></span></label>
@@ -177,40 +186,15 @@
   </div>
 </div>
 
+<script src="config.js"></script>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
 <script type="module">
 import * as THREE from 'three';
 
-/* ================================================================ brand settings (white-label here) */
-const CONFIG = {
-  brand: 'Maison Noël',                 // shown on the start screen, HUD, emails
-  codePrefix: 'NOEL',
-  endpoint: '',                         // Google Apps Script web-app URL (see backend/Code.gs). Empty = demo mode: nothing is sent
-  boxColor: [0.78, 0.05, 0.13],         // gift box (RGB 0-1)
-  ribbonColor: [1.0, 0.8, 0.42],        // ribbon + bow
-  maxGifts: 0,                          // gifts per visitor per day, 0 = unlimited
-  collectGoal: 5,
-  grandPrize: 'a limited-edition holiday trunk',
-  validUntil: '31 Dec 2026',
-  prizes: [
-    { id: 'cane',    name: 'Candy Cane',       icon: '🍬', tier: 'Common',    odds: 40,  reward: 'Complimentary signature gift wrapping on your next purchase.' },
-    { id: 'globe',   name: 'Snow Globe',       icon: '🔮', tier: 'Uncommon',  odds: 30,  reward: 'A deluxe sample set with your next purchase.' },
-    { id: 'bell',    name: 'Golden Bell',      icon: '🔔', tier: 'Rare',      odds: 18,  reward: 'Complimentary personal engraving or monogramming.' },
-    { id: 'star',    name: 'Crystal Star',     icon: '🌟', tier: 'Epic',      odds: 9,   reward: 'A private styling appointment, with champagne.' },
-    { id: 'crown',   name: 'Royal Crown',      icon: '👑', tier: 'Legendary', odds: 2.5, reward: 'Early access to the new collection, plus a gift on arrival.' },
-    { id: 'diamond', name: 'Midnight Diamond', icon: '💎', tier: 'Secret',    odds: 0.5, reward: "An invitation to the Maison's private Christmas soirée.", secret: true },
-  ],
-};
-const TIERS = {
-  Common:    { css: '#dfe6ee', rgb: [0.85, 0.9, 0.97] },
-  Uncommon:  { css: '#6ee7c8', rgb: [0.4, 0.95, 0.78] },
-  Rare:      { css: '#6aa8ff', rgb: [0.42, 0.65, 1.0] },
-  Epic:      { css: '#c58cff', rgb: [0.78, 0.55, 1.0] },
-  Legendary: { css: '#ffc94a', rgb: [1.0, 0.8, 0.3] },
-  Secret:    { css: '#ff7ac2', rgb: [1.0, 0.5, 0.8] },
-};
+/* brand settings, prizes and voucher codes live in config.js (shared with redeem.html) */
+const CONFIG = window.GIFT_CONFIG, TIERS = window.GIFT_TIERS;
 
 const params = new URLSearchParams(location.search);
 if (params.get('brand')) CONFIG.brand = params.get('brand').slice(0, 40);
@@ -593,11 +577,7 @@ function nextGift() {
   for (let k = 0; k < N; k++) { const d = unit(); M.V[k * 3] = d[0] * 2; M.V[k * 3 + 1] = d[1] * 2 + 1.5; M.V[k * 3 + 2] = d[2] * 2; }
   sfx.whoosh(); updateHint();
 }
-function makeCode(p) {
-  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', rnd = crypto.getRandomValues(new Uint32Array(5));
-  const tail = [...rnd].map(v => A[v % A.length]).join('');
-  return `${CONFIG.codePrefix}-${p.secret ? 'SECRET' : p.tier.slice(0, 3).toUpperCase()}-${tail}`;
-}
+const makeCode = p => window.GIFT_CODES.make(p);
 
 /* ================================================================ update */
 const mat = new THREE.Matrix4(), tmp = new THREE.Matrix4();
@@ -969,7 +949,7 @@ mailForm.addEventListener('submit', async e => {
   e.preventDefault();
   const email = mail.value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { mailMsg.textContent = 'Please check the email address.'; mailMsg.style.color = '#ffb4b4'; return; }
-  const lead = { type: 'lead', email, marketingOptIn: optin.checked, prize: prize.name, prizeId: prize.id, tier: prize.tier, reward: prize.reward, code: prizeCode,
+  const lead = { type: 'lead', email, marketingOptIn: optin.checked, prize: prize.name, prizeId: prize.id, tier: prize.tier, reward: prize.reward, redeemFor: prize.redeemFor, code: prizeCode, voucherUrl: new URL(`redeem.html?code=${encodeURIComponent(prizeCode)}`, location.href).href,
     collected: Object.keys(save.collected), collectionComplete: !!save.complete, giftsOpened: save.opened, brand: CONFIG.brand, store: STORE, src: SRC, session: SESSION, validUntil: CONFIG.validUntil, ts: new Date().toISOString() };
   sendBtn.disabled = true; mailMsg.style.color = ''; mailMsg.textContent = 'Sending…';
   if (!CONFIG.endpoint) {
@@ -1023,9 +1003,11 @@ function showCard() {
   if (mode !== 'reveal' || !prize) return;
   const t = TIERS[prize.tier];
   $('cTier').innerHTML = `<span style="color:${t.css}">${prize.icon} ${prize.secret ? 'Secret exclusive' : prize.tier}</span> <span style="color:var(--dim)">· ${prize.odds}% chance</span>`;
-  $('cName').textContent = prize.name; $('cReward').textContent = prize.reward; $('cCode').textContent = prizeCode;
+  $('cName').textContent = prize.name; $('cReward').textContent = prize.reward; $('cCode').textContent = prizeCode; $('cFor').textContent = prize.redeemFor;
+  $('cHow').innerHTML = CONFIG.howToRedeem.map(h => `<li>${h.replace('{site}', CONFIG.site).replace('{validUntil}', CONFIG.validUntil)}</li>`).join('');
+  $('cVoucher').href = `redeem.html?code=${encodeURIComponent(prizeCode)}`;
   $('cCollect').innerHTML = collectLine();
-  $('cTerms').textContent = `Show this code in store or use it online by ${CONFIG.validUntil}. One reward per visitor. No purchase needed to play.` + (CONFIG.endpoint ? '' : ' Demo version.');
+  $('cTerms').textContent = `One reward per visitor. No purchase needed to play.` + (CONFIG.endpoint ? '' : ' Demo version: mock brand and mock rewards.');
   mailMsg.textContent = ''; sendBtn.disabled = false; $('copyBtn').textContent = 'Copy';
   const limit = CONFIG.maxGifts && save.dayOpened >= CONFIG.maxGifts;
   $('again').textContent = limit ? '🎄 That\'s all for today' : '🎁 Open another gift'; $('again').disabled = !!limit;
@@ -1036,7 +1018,7 @@ function hideCard() { card.classList.add('hide'); cardOpen = false; mail.blur();
 function renderLegend() {
   $('legendRows').innerHTML = CONFIG.prizes.map(p => {
     const hidden = p.secret && !save.collected[p.id], t = TIERS[p.tier];
-    return `<div class="lrow"><div class="ic">${hidden ? '❔' : p.icon}</div><div class="nm">${hidden ? '???' : p.name}<span class="tier" style="color:${t.css};border:1px solid ${t.css}55">${p.secret ? 'Secret' : p.tier}</span></div><div class="pc" style="color:${t.css}">${p.odds}%</div><div class="rw">${hidden ? 'A secret exclusive that very few will ever see.' : p.reward}</div></div>`;
+    return `<div class="lrow"><div class="ic">${hidden ? '❔' : p.icon}</div><div class="nm">${hidden ? '???' : p.name}<span class="tier" style="color:${t.css};border:1px solid ${t.css}55">${p.secret ? 'Secret' : p.tier}</span></div><div class="pc" style="color:${t.css}">${p.odds}%</div><div class="rw">${hidden ? 'A secret exclusive that very few will ever see.' : `<b>${p.redeemFor}.</b> ${p.reward}`}</div></div>`;
   }).join('');
   $('grandText').innerHTML = `🏆 <b>Big prize:</b> collect all ${Math.min(CONFIG.collectGoal, regular.length)} gifts (${regular.map(p => p.icon).join(' ')}) and leave your email to enter the Grand Prize draw for <b>${CONFIG.grandPrize}</b>.`;
   $('legendFine').textContent = `Odds are per gift. Every gift holds a prize. No purchase needed to play. Rewards valid until ${CONFIG.validUntil}.`;

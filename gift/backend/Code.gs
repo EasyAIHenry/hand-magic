@@ -15,6 +15,7 @@
 const BRAND = 'Maison Noël';
 const FROM_NAME = 'Maison Noël';
 const MAX_EMAILS_PER_ADDRESS_PER_DAY = 5;
+const VOUCHER_PAGE = '';   // e.g. 'https://your-site.netlify.app/redeem.html' (links in emails only ever point here)
 
 function doPost(e) {
   try {
@@ -55,8 +56,11 @@ function emailHtml_(d) {
     <h1 style="font-weight:normal;font-size:30px;margin:16px 0 6px">${esc(d.prize)}</h1>
     <div style="font-family:Arial,sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#f3cf7a">${esc(d.tier)}</div>
     <p style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#d8d2c4;margin:18px auto;max-width:420px">${esc(d.reward)}</p>
+    <p style="font-family:Arial,sans-serif;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#f3cf7a;margin:0 0 6px">Redeem for</p>
+    <p style="font-family:Arial,sans-serif;font-size:17px;font-weight:bold;margin:0 0 16px">${esc(d.redeemFor)}</p>
     <div style="display:inline-block;border:1px dashed #f3cf7a;border-radius:12px;padding:14px 22px;font:700 22px monospace;letter-spacing:.08em">${esc(d.code)}</div>
-    <p style="font-family:Arial,sans-serif;font-size:13px;color:#a8a290;margin-top:18px">Show this code in store or use it online by ${esc(d.validUntil)}.</p>
+    <p style="font-family:Arial,sans-serif;font-size:13px;color:#a8a290;margin-top:18px">In store: show this email at the counter before you pay. Online: enter the code at checkout. One use per code, valid until ${esc(d.validUntil)}.</p>
+    ${VOUCHER_PAGE ? `<p><a href="${esc(VOUCHER_PAGE + '?code=' + encodeURIComponent(String(d.code || '').slice(0, 40)))}" style="font-family:Arial,sans-serif;color:#f3cf7a">Open my voucher</a></p>` : ''}
     ${d.collectionComplete ? '<p style="font-family:Arial,sans-serif;font-size:14px;color:#f3cf7a">🏆 Collection complete: you are entered into the Grand Prize draw.</p>' : ''}
   </div>`;
 }
