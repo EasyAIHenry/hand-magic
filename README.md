@@ -1,0 +1,32 @@
+# Hand Magic
+
+Hold up one open palm and the base of a glowing particle Christmas tree drops onto it. Swirl your other hand in circles and the tree pours out of your fingertips and grows on your palm, with sparkles. When it's full, a star appears in your swirling hand; one more swirl sends it to the top. Make a fist with the palm hand and it all explodes into snow.
+One HTML file, runs in Chrome or Edge on Mac or Windows. Hand tracking (Google MediaPipe) runs on the computer; no video is uploaded.
+
+## Run it
+- **Mac:** double-click `Start Hand Magic (Mac).command` (first time: right-click → Open).
+- **Windows:** double-click `Start Hand Magic (Windows).bat`.
+- Or drag `index.html` into Chrome. Click **Start camera** and allow the camera.
+- Needs internet the first time it loads (it pulls three.js and the hand model from a CDN).
+
+## Gestures
+| Gesture | What happens |
+|---|---|
+| ✋ Hold one palm still (½ second) | the base lands on your palm |
+| 🌀 Swirl the other hand in circles | the tree grows (about 2–3 circles) |
+| 🌀 One more swirl | the star flies from your hand to the top |
+| 👋 Wave (side to side) | instant version: the shape just appears |
+| ✊ Fist | squeeze, then explode into snow |
+| ✌️ Peace sign | next shape |
+| 🤏 Pinch | sparkle wand from your fingertips |
+| ✋ Move hand left/right, up/down | spin and tilt |
+| 🙌 Two open hands | pull apart / push together to resize |
+
+## Keys
+`B` build without hands (then `Space` to grow it) · `Space` appear/explode · `1`–`7` or `←` `→` pick shape · `C` clean mode for screen recording (hides all UI and the cursor) ·
+`F` float the shape on your palm · `V` camera bright/dim/dark/off · `H` fingertip glow / skeleton / off · `S` snow · `M` sound · `R` reset size · `?` help
+
+## Shapes
+Christmas Tree, Snowman, Snowflake, Heart (beats), Saturn, Galaxy, and custom text.
+Custom text: add `?text=HAPPY|NEW YEAR` to the address (`|` = new line, up to 3 lines), e.g.
+`index.html?text=HO HO HO`.
